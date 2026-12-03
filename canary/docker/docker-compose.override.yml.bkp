@@ -1,0 +1,15 @@
+# Override local: imagem propria do server + espelhamento de scripts Lua,
+# e espelhamento do tema do site (MyAAC).
+services:
+  server:
+    build:
+      context: ./custom
+      args:
+        CANARY_BASE: "${CANARY_IMAGE:-ghcr.io/opentibiabr/canary:latest}"
+    image: meu-ot/canary-custom:latest
+    volumes:
+      - './custom/scripts:/canary/data-otservbr-global/scripts/custom'
+      - './custom/config.lua:/canary/config.lua'
+  myaac:
+    volumes:
+      - './custom/myaac-template/babilonia:/var/www/html/templates/babilonia'

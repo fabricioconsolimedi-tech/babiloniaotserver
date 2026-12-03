@@ -1,0 +1,104 @@
+{% set catPt = {'experience':'Experiência','magic':'Magic Level','shield':'Shielding','distance':'Distance','club':'Club','sword':'Sword','axe':'Axe','fist':'Fist','fishing':'Fishing','frags':'Frags','balance':'Saldo'} %}
+{% set lastHeader = catPt[list] is defined ? catPt[list] : skillName %}
+<style>
+.rk-wrap{max-width:980px;margin:0 auto}
+.rk-note{color:#6a5633;font-size:12px;margin:0 0 10px;font-style:italic}
+.rk-filters{background:linear-gradient(#f6ead0,#ead6ac);border:1px solid #9c7b3a;border-top:0;padding:16px}
+.rk-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:720px){.rk-row{grid-template-columns:1fr}}
+.rk-f label{display:block;color:#5a3f12;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 5px}
+.rk-f select{width:100%;padding:10px 11px;border:1px solid #c9ac6e;border-radius:7px;background:#f3ebd6;color:#3a2c12;font-family:var(--body);font-size:13.5px}
+.rk-info{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#efe0bd;border:1px solid #c9ac6e;border-top:0;padding:10px 16px;color:#5a4420;font-size:13px}
+.rk-info b{color:#7a5a1a}
+.rk-t{width:100%;border-collapse:collapse;background:#f3ead2;border:1px solid #c9ac6e;border-top:0}
+.rk-t th{background:#dcc191;color:#5a3f12;text-align:left;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.3px;padding:11px 14px;border-bottom:1px solid #c9ac6e}
+.rk-t th.r,.rk-t td.r{text-align:right}
+.rk-t td{padding:9px 14px;border-top:1px solid #e6d7af;color:#3a2c12;font-size:13.5px;vertical-align:middle}
+.rk-t tr:nth-child(even) td{background:#efe4c6}
+.rk-pos{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;border-radius:5px;font-weight:700;color:#5a3f12}
+.rk-pos.g1{background:linear-gradient(#f4d774,#d7a92f);color:#4a3200}
+.rk-pos.g2{background:linear-gradient(#e3e3e3,#b9b9b9);color:#3a3a3a}
+.rk-pos.g3{background:linear-gradient(#e6b483,#c77f42);color:#4a2a08}
+.rk-name{color:#2c6aa0;font-weight:700;text-decoration:none}
+.rk-name:hover{text-decoration:underline}
+.rk-exp{font-weight:700;color:#3a2c12}
+.rk-pag{display:flex;gap:6px;justify-content:center;align-items:center;background:#f3ead2;border:1px solid #c9ac6e;border-top:0;border-radius:0 0 9px 9px;padding:14px}
+.rk-pag a,.rk-pag span{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-weight:700;text-decoration:none;font-size:13px}
+.rk-pag a{background:linear-gradient(#5a92c8,#3d6fa6);color:#fff;border:1px solid #2c537d}
+.rk-pag a:hover{filter:brightness(1.08)}
+.rk-pag .cur{background:#dcc191;color:#5a3f12;border:1px solid #c9ac6e}
+.rk-pag .dis{background:#e3d3ab;color:#b7a06b;border:1px solid #c9ac6e;cursor:not-allowed}
+</style>
+<div class="maac-content rk-wrap">
+  <div class="rk-note">* O ranking é atualizado a cada 15 minutos.</div>
+  <div class="CaptionContainer"><div class="Text">&#127942; Ranking</div></div>
+
+  <div class="rk-filters">
+    <div class="rk-row">
+      <div class="rk-f">
+        <label>Mundo</label>
+        <select onchange="location = this.value;">
+          <option value="{{ getLink('highscores') }}/{{ list|urlencode }}{% if vocation is not null %}/{{ vocation|lower|urlencode }}{% endif %}" selected>Babilonia</option>
+        </select>
+      </div>
+      <div class="rk-f">
+        <label>Categoria</label>
+        <select onchange="location = this.value;">
+          {% for link, name in types %}
+            <option value="{{ getLink('highscores') }}/{{ link|urlencode }}{% if vocation is not null %}/{{ vocation|lower|urlencode }}{% endif %}" {% if list == link %}selected{% endif %}>{{ catPt[link] is defined ? catPt[link] : name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="rk-f">
+        <label>Vocação</label>
+        <select onchange="location = this.value;">
+          <option value="{{ getLink('highscores') }}/{{ list|urlencode }}">Todas Vocações</option>
+          {% for i in 0..config.vocations_amount %}
+            <option value="{{ getLink('highscores') }}/{{ list|urlencode }}/{{ config.vocations[i]|lower|urlencode }}" {% if vocationId is not null and vocationId == i %}selected{% endif %}>{{ config.vocations[i] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="rk-info">
+    <span>Total: <b>{{ totalResults }}</b> personagens</span>
+    {% if updatedAt %}<span>Última atualização: <b>{{ updatedAt|date('d/m/Y, H:i') }}</b></span>{% endif %}
+  </div>
+
+  <table class="rk-t">
+    <tr>
+      <th style="width:80px">Posição</th>
+      <th>Nome</th>
+      <th>Vocação</th>
+      <th>Mundo</th>
+      <th class="r" style="width:70px">Nível</th>
+      <th class="r">{{ lastHeader }}</th>
+    </tr>
+    {% if highscores|length < 1 %}
+      <tr><td colspan="6" style="text-align:center;color:#8a6f3f;padding:22px">Nenhum registro ainda.</td></tr>
+    {% else %}
+      {% for player in highscores %}
+      <tr>
+        <td><span class="rk-pos {% if player.rank == 1 %}g1{% elseif player.rank == 2 %}g2{% elseif player.rank == 3 %}g3{% endif %}">{{ player.rank }}.</span></td>
+        <td><a class="rk-name" href="{{ player.link }}">{{ player.name }}</a></td>
+        <td>{{ player.vocation }}</td>
+        <td>Babilonia</td>
+        <td class="r">{{ player.level }}</td>
+        <td class="r rk-exp">{% if list == 'experience' %}{{ player.experience }}{% else %}{{ player.value }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    {% endif %}
+  </table>
+
+  {% set pstart = (page - 2) < 1 ? 1 : (page - 2) %}
+  {% set pend = linkNextPage|length > 0 ? (page + 2) : page %}
+  <div class="rk-pag">
+    {% if linkPreviousPage|length > 0 %}<a href="{{ baseLink }}1">&laquo;</a><a href="{{ linkPreviousPage }}">&lsaquo;</a>{% else %}<span class="dis">&laquo;</span><span class="dis">&lsaquo;</span>{% endif %}
+    {% for n in pstart..pend %}
+      {% if n == page %}<span class="cur">{{ n }}</span>{% else %}<a href="{{ baseLink }}{{ n }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if linkNextPage|length > 0 %}<a href="{{ linkNextPage }}">&rsaquo;</a>{% else %}<span class="dis">&rsaquo;</span>{% endif %}
+  </div>
+</div>
+<script>(function(){document.querySelectorAll('small').forEach(function(el){if(/Highscores are updated/i.test(el.textContent)){el.remove();}});})();</script>

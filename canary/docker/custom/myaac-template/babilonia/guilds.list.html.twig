@@ -1,0 +1,52 @@
+<style>
+.gu-wrap{max-width:960px;margin:0 auto}
+.gu-t{width:100%;border-collapse:collapse;background:#f3ead2;border:1px solid #c9ac6e;border-top:0;border-radius:0 0 9px 9px;overflow:hidden}
+.gu-t th{background:#dcc191;color:#5a3f12;text-align:left;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.3px;padding:11px 14px;border-bottom:1px solid #c9ac6e}
+.gu-t td{padding:11px 14px;border-top:1px solid #e6d7af;color:#3a2c12;font-size:13.5px;vertical-align:middle}
+.gu-t tr:nth-child(even) td{background:#efe4c6}
+.gu-logo{width:64px;height:64px;border-radius:8px;border:1px solid #c9ac6e;background:#efe4c6;object-fit:contain}
+.gu-name{color:#2c6aa0;font-weight:700;font-size:15px;font-family:var(--display)}
+.gu-desc{color:#5a4420;font-size:12.5px;margin-top:3px}
+.gu-view{display:inline-block;background:linear-gradient(#5a92c8,#3d6fa6);border:1px solid #2c537d;color:#fff !important;font-weight:bold;padding:7px 16px;border-radius:6px;cursor:pointer;font-size:12px}
+.gu-view:hover{filter:brightness(1.08)}
+.gu-foot{background:linear-gradient(#f6ead0,#ead6ac);border:1px solid #9c7b3a;border-top:0;border-radius:0 0 9px 9px;padding:16px;text-align:center;color:#4a3a1c;margin-top:0}
+.gu-empty{background:#f3ead2;border:1px solid #c9ac6e;border-top:0;padding:22px;text-align:center;color:#6a5633}
+.gu-btn{display:inline-block;background:linear-gradient(#caa23f,#a9842c);border:1px solid #806018;color:#2a1f08 !important;font-weight:bold;padding:9px 18px;border-radius:7px;cursor:pointer;margin-top:8px}
+</style>
+<div class="maac-content gu-wrap">
+  <div class="CaptionContainer"><div class="Text">&#128737; Guildas</div></div>
+
+  {% if guilds|length > 0 %}
+  <table class="gu-t">
+    <tr>
+      <th style="width:84px">Logo</th>
+      <th>Guilda</th>
+      <th style="width:90px"></th>
+    </tr>
+    {% for guild in guilds %}
+    <tr>
+      <td><img class="gu-logo" src="{{ constant('GUILD_IMAGES_DIR') }}{{ guild.logo }}" alt="{{ guild.name }}"></td>
+      <td>
+        <div class="gu-name">{{ guild.name }}</div>
+        {% if guild.description is not empty %}<div class="gu-desc">{{ guild.description }}</div>{% endif %}
+      </td>
+      <td>
+        <form action="{{ guild.link }}" method="post">{{ csrf() }}<button type="submit" class="gu-view">Ver</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="gu-empty">Ainda não há guildas no servidor.{% if logged %} Seja o primeiro a fundar uma!{% endif %}</div>
+  {% endif %}
+
+  <div class="gu-foot">
+    {% if logged %}
+      Não encontrou uma guilda que combine com você?
+      <br><form action="{{ getLink('guilds') }}?action=create" method="post" style="display:inline">{{ csrf() }}<button type="submit" class="gu-btn">Fundar Guilda</button></form>
+    {% else %}
+      <b>Para fundar uma guilda você precisa estar logado.</b>
+      <br><a class="gu-btn" href="{{ getLink('account/manage') }}?redirect={{ getLink('guilds') }}">Entrar</a>
+    {% endif %}
+  </div>
+</div>

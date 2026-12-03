@@ -1,0 +1,30 @@
+-- TEMPORARIO (apenas teste): entrega a Loot Pouch nativa (gold pouch 23721) na
+-- mochila E liga o auto-loot nativo, pra testar o loot indo pra pouch ao matar.
+-- A pouch e movable=0 -> add com FLAG_NOLIMIT. Auto-loot = KV features/autoloot:
+--   0 = desligado | 1 = loota tudo menos boss | 2 = loota tudo.
+-- Tudo em pcall: se algo falhar, o login NAO cai.
+-- >>> REMOVER quando o fluxo de compra na loja + durabilidade estiver pronto. <<<
+local ITEM_GOLD_POUCH = 23721
+local SGIVEN = 85020
+
+local ev = CreatureEvent("BabiloniaTestGivePouch")
+function ev.onLogin(player)
+  pcall(function()
+    -- 1) entrega a pouch (uma vez)
+    if player:getStorageValue(SGIVEN) ~= 1 then
+      local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+      if bp then
+        local added = bp:addItem(ITEM_GOLD_POUCH, 1, -1, FLAG_NOLIMIT)
+        if added then
+          player:setStorageValue(SGIVEN, 1)
+          player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+            "[TESTE] Loot Pouch adicionada na mochila. Auto-loot LIGADO: mate um bicho e o loot vai pra pouch.")
+        end
+      end
+    end
+    -- 2) liga o auto-loot nativo (loota tudo pra pouch)
+    player:kv():scoped("features"):set("autoloot", 2)
+  end)
+  return true
+end
+ev:register()

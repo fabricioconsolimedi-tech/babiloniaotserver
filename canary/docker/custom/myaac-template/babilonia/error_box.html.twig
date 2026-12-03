@@ -1,0 +1,17 @@
+<div class="bc-errbox">
+  <div class="bc-errbox-head"><span class="ic">&#9888;</span> Ops, ocorreram erros:</div>
+  <ul class="bc-errbox-list">
+    {% for error in errors %}
+    <li>{{ error|striptags('<b><a><strong>')|raw }}</li>
+    {% endfor %}
+  </ul>
+</div>
+<style>
+.bc-errbox{max-width:720px;margin:0 auto 16px;background:#fbeceb;border:1px solid #d99b95;border-left:5px solid #b5342a;border-radius:8px;padding:14px 16px;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+.bc-errbox-head{color:#9a2b22;font-weight:700;font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.bc-errbox-head .ic{font-size:16px}
+.bc-errbox-list{margin:0;padding-left:22px}
+.bc-errbox-list li{color:#7a2a24;font-size:13.5px;line-height:1.55;margin:3px 0}
+.bc-errbox-list li b,.bc-errbox-list li strong{color:#5a1c17}
+.bc-errbox-list li a{color:#2c6aa0;font-weight:700}
+</style>

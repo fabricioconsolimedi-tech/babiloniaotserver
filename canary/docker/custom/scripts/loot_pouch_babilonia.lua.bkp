@@ -1,0 +1,161 @@
+--[[ BabiloniaOT — Loot Pouch VIP
+  Item usado: 11698 ("loot bag"), container de 60 slots, peso 0.
+  Regra de negocio:
+    - Beneficio VIP. Ativa com: !pouch on  (precisa ser VIP e ter a pouch na bag)
+    - Enquanto VIP ativo: recolhe o loot de qualquer monstro automaticamente na pouch.
+    - Quando o VIP acaba: continua funcionando por 15 dias (periodo de graca).
+    - Passados os 15 dias sem VIP: AUTO-DESABILITA.
+    - Para voltar a usar: renovar o VIP e dar !pouch on de novo.
+  Comandos: !pouch (status) | !pouch on | !pouch off
+]]
+
+local CFG = {
+  itemId    = 11698,
+  graceDays = 15,
+  sEnabled  = 85010,  -- 1 = habilitada ; 0/-1 = desabilitada
+  sGrace    = 85011,  -- unixtime do fim da graca ; 0 = VIP ativo (sem graca)
+}
+
+-- Procura a pouch (item 11698) dentro da bag do player (busca em largura, ate 400 nos)
+local function findPouch(player)
+  local bp = player:getSlotItem(CONST_SLOT_BACKPACK)
+  local root = bp and bp:getContainer()
+  if not root then return nil end
+  local stack = { root }
+  local guard = 0
+  while #stack > 0 and guard < 400 do
+    guard = guard + 1
+    local c = table.remove(stack)
+    for i = 0, c:getSize() - 1 do
+      local it = c:getItem(i)
+      if it then
+        if it:getId() == CFG.itemId then
+          return it:getContainer()
+        end
+        local sub = it:getContainer()
+        if sub then stack[#stack + 1] = sub end
+      end
+    end
+  end
+  return nil
+end
+
+-- Decide se a pouch pode recolher agora. Auto-desabilita se a graca expirou.
+-- retorna: active(bool), reason("vip"|"grace"|"disabled"|"expired")
+local function pouchGate(player)
+  if player:getStorageValue(CFG.sEnabled) ~= 1 then
+    return false, "disabled"
+  end
+  if player:isPremium() then
+    return true, "vip"
+  end
+  local grace = player:getStorageValue(CFG.sGrace)
+  if grace > 0 and os.time() <= grace then
+    return true, "grace"
+  end
+  player:setStorageValue(CFG.sEnabled, 0)  -- graca expirou
+  return false, "expired"
+end
+
+-- Recolhe o loot do corpo (rodado via addEvent, DEPOIS da mensagem "Loot of...")
+local function sweepCorpse(playerId, pos)
+  local player = Player(playerId)
+  if not player then return end
+  local pouch = findPouch(player)
+  if not pouch then return end
+  local tile = Tile(pos)
+  if not tile then return end
+  local tItems = tile:getItems()
+  if not tItems then return end
+  for _, item in ipairs(tItems) do
+    local cont = item:getContainer()
+    if cont and cont:getCorpseOwner() == playerId then
+      local inside = cont:getItems()
+      if inside then
+        for _, it in ipairs(inside) do
+          if pouch:getEmptySlots() <= 0 then break end
+          it:moveTo(pouch)
+        end
+      end
+      return
+    end
+  end
+end
+
+-- EventCallback: quando o monstro larga loot, agenda a coleta
+local lootPouchCb = EventCallback("BabiloniaLootPouch")
+function lootPouchCb.monsterPostDropLoot(monster, corpse)
+  local ownerId = corpse:getCorpseOwner()
+  if not ownerId or ownerId == 0 then return end
+  local player = Player(ownerId)
+  if not player then return end
+  local active = pouchGate(player)
+  if not active then return end
+  addEvent(sweepCorpse, 60, ownerId, corpse:getPosition())
+end
+lootPouchCb:register()
+
+-- Login: gerencia o periodo de graca de 15 dias
+local lootPouchLogin = CreatureEvent("BabiloniaLootPouchLogin")
+function lootPouchLogin.onLogin(player)
+  if player:isPremium() then
+    if player:getStorageValue(CFG.sGrace) ~= 0 then
+      player:setStorageValue(CFG.sGrace, 0)  -- VIP ativo zera a graca
+    end
+  else
+    if player:getStorageValue(CFG.sEnabled) == 1 and player:getStorageValue(CFG.sGrace) <= 0 then
+      player:setStorageValue(CFG.sGrace, os.time() + CFG.graceDays * 86400)
+      player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+        "Seu VIP acabou. Sua Loot Pouch continuara funcionando por " .. CFG.graceDays .. " dias.")
+    end
+  end
+  return true
+end
+lootPouchLogin:register()
+
+-- TalkAction: !pouch | !pouch on | !pouch off
+local lootPouchTalk = TalkAction("!pouch")
+function lootPouchTalk.onSay(player, words, param)
+  param = string.lower(param or "")
+  param = string.gsub(param, "^%s+", "")
+  param = string.gsub(param, "%s+$", "")
+
+  if param == "off" then
+    player:setStorageValue(CFG.sEnabled, 0)
+    player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Loot Pouch desabilitada. Use !pouch on para reativar.")
+    return false
+  end
+
+  if param == "on" then
+    if not findPouch(player) then
+      player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Voce precisa ter a Loot Pouch na sua bag para ativar.")
+      return false
+    end
+    if not player:isPremium() then
+      player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "A Loot Pouch e um beneficio VIP. Ative o VIP para habilita-la.")
+      return false
+    end
+    player:setStorageValue(CFG.sEnabled, 1)
+    player:setStorageValue(CFG.sGrace, 0)
+    player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Loot Pouch ATIVADA! O loot sera recolhido automaticamente.")
+    return false
+  end
+
+  -- status
+  local active, reason = pouchGate(player)
+  local msg
+  if active and reason == "vip" then
+    msg = "Loot Pouch: ATIVA (VIP)."
+  elseif active and reason == "grace" then
+    local days = math.ceil((player:getStorageValue(CFG.sGrace) - os.time()) / 86400)
+    msg = "Loot Pouch: ATIVA (periodo de graca, ~" .. days .. " dia(s) restante(s))."
+  elseif reason == "expired" then
+    msg = "Loot Pouch: DESABILITADA (graca expirou). Renove o VIP e use !pouch on."
+  else
+    msg = "Loot Pouch: DESABILITADA. Use !pouch on (precisa de VIP e da pouch na bag)."
+  end
+  player:sendTextMessage(MESSAGE_EVENT_ADVANCE, msg)
+  return false
+end
+lootPouchTalk:separator(" ")
+lootPouchTalk:register()

@@ -1,0 +1,49 @@
+# ===================== BabiloniaOT — .gitignore =====================
+
+# ---- Segredos / credenciais (NUNCA commitar) ----
+.env
+*.env
+.env.dist
+*.env.dist
+!*.env.example
+canary/docker/.env
+canary/docker/.env.dist
+
+# ---- Mapa principal (177 MB; baixado no boot ou copiado manualmente) ----
+# O mapa CUSTOM (otservbr-custom.otbm) É versionado de propósito; só o principal fica de fora.
+canary/data-otservbr-global/world/otservbr.otbm
+
+# ---- Binários / build do client (grandes; estouram o limite de 100 MB do GitHub) ----
+otclient/bin/
+otclient/*.exe
+otclient/*.pdb
+*.pdb
+*.exe
+*.dll
+*.so
+*.dylib
+
+# ---- Build do servidor (C++) ----
+canary/build/
+**/vcpkg_installed/
+**/CMakeFiles/
+**/CMakeCache.txt
+
+# ---- Dependências ----
+node_modules/
+vendor/
+
+# ---- Backups gerados no processo ----
+**/_CLIENT_BACKUP_*/
+**/*_BACKUP_*/
+**/1525_BACKUP_*/
+**/_to_delete/
+
+# ---- Logs / dumps ----
+*.log
+logs/
+*.sql.bak
+
+# ---- Sistema ----
+.DS_Store
+Thumbs.db

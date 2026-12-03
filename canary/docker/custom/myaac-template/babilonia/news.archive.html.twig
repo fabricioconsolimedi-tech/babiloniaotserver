@@ -1,0 +1,17 @@
+<div class="maac-content" style="max-width:880px;margin:0 auto">
+  <div class="CaptionContainer"><div class="Text">&#128240; Arquivo de Not&iacute;cias</div></div>
+  <table class="bc-arc">
+    <tr><th class="ic"></th><th class="dt">Data</th><th>T&iacute;tulo</th></tr>
+    {% if newses|length < 1 %}
+      <tr><td colspan="3" style="text-align:center;color:#8a6f3f;padding:22px">Nenhuma not&iacute;cia no arquivo ainda.</td></tr>
+    {% else %}
+      {% for news in newses %}
+      <tr>
+        <td class="ic"><img src="{{ constant('BASE_URL') }}images/news/icon_{{ news.icon_id }}_small.gif" alt=""></td>
+        <td class="dt">{{ news.date|date('d/m/Y') }}</td>
+        <td><a href="{{ news.link }}">{{ news.title }}</a></td>
+      </tr>
+      {% endfor %}
+    {% endif %}
+  </table>
+</div>

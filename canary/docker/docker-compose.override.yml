@@ -1,0 +1,21 @@
+# Override local: imagem propria do server + espelhamento de scripts Lua,
+# e espelhamento do tema do site (MyAAC).
+services:
+  server:
+    build:
+      context: ./custom
+      args:
+        CANARY_BASE: "${CANARY_IMAGE:-ghcr.io/opentibiabr/canary:latest}"
+    image: meu-ot/canary-custom:latest
+    volumes:
+      - './custom/scripts:/canary/data-otservbr-global/scripts/custom'
+      # Mapa oficial local (184MB). Com o arquivo presente, o entrypoint PULA o
+      # download ("Map download skipped") -> nao trava mais no download do GitHub.
+      - '../data-otservbr-global/world/otservbr.otbm:/canary/data-otservbr-global/world/otservbr.otbm'
+      # NOTE: config.lua NAO e bind-mounted de proposito.
+      # Ele entra na imagem pelo COPY do Dockerfile. Bind-mountar esse arquivo
+      # quebra o entrypoint (set_lua_line faz "mv" por cima -> Device busy -> crash loop).
+      # Mudou o config.lua? Rebuild: docker compose up -d --build server
+  myaac:
+    volumes:
+      - './custom/myaac-template/babilonia:/var/www/html/templates/babilonia'

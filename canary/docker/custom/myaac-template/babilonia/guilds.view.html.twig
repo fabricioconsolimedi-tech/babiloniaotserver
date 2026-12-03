@@ -1,0 +1,58 @@
+<style>
+.gv-wrap{max-width:960px;margin:0 auto}
+.gv-head{background:linear-gradient(#f6ead0,#ead6ac);border:1px solid #9c7b3a;border-top:0;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gv-logo{width:72px;height:72px;border-radius:10px;border:1px solid #c9ac6e;background:#efe4c6;object-fit:contain;flex:0 0 auto}
+.gv-htxt{flex:1;min-width:220px}
+.gv-name{font-family:'Cinzel',Georgia,serif;font-size:24px;color:#7a5a1a;text-shadow:0 1px 0 #fff3d6;margin:0}
+.gv-meta{color:#5a4420;font-size:13px;margin-top:4px}
+.gv-meta a{color:#2c6aa0;font-weight:700;text-decoration:none}
+.gv-manage{display:inline-block;background:linear-gradient(#5a92c8,#3d6fa6);border:1px solid #2c537d;color:#fff !important;font-weight:bold;padding:9px 18px;border-radius:7px;text-decoration:none;font-size:13px}
+.gv-desc{background:#f3ead2;border:1px solid #c9ac6e;border-top:0;padding:14px 16px;color:#3a2c12;font-size:13.5px;line-height:1.55;font-style:italic}
+.gv-t{width:100%;border-collapse:collapse;background:#f3ead2;border:1px solid #c9ac6e;border-top:0;border-radius:0 0 9px 9px;overflow:hidden}
+.gv-t th{background:#dcc191;color:#5a3f12;text-align:left;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.3px;padding:10px 14px;border-bottom:1px solid #c9ac6e}
+.gv-t td{padding:9px 14px;border-top:1px solid #e6d7af;color:#3a2c12;font-size:13.5px;vertical-align:middle}
+.gv-rank td{background:linear-gradient(#efe4c6,#e7d8b0);font-weight:700;color:#5a3f12;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.gv-name-l a{color:#2c6aa0;font-weight:700;text-decoration:none}.gv-name-l a:hover{text-decoration:underline}
+.gv-nick{color:#8a6f3f;font-size:12px}
+.gv-on{color:#1f7a3a;font-weight:700}.gv-off{color:#9a3b2e;font-weight:700}
+.gv-empty{padding:22px;text-align:center;color:#6a5633}
+</style>
+<div class="maac-content gv-wrap">
+  <div class="CaptionContainer"><div class="Text">&#128737; {{ guild_name }}</div></div>
+  <div class="gv-head">
+    <img class="gv-logo" src="{{ constant('GUILD_IMAGES_DIR') }}{{ logo }}" alt="{{ guild_name }}">
+    <div class="gv-htxt">
+      <h2 class="gv-name">{{ guild_name }}</h2>
+      <div class="gv-meta">
+        {% if guild_owner is not empty %}Líder: <a href="{{ getPlayerLink(guild_owner.getName(), false) }}">{{ guild_owner.getName() }}</a> &middot; {% endif %}
+        Fundada em {{ guild_creation_date|date("d/m/Y") }}
+      </div>
+    </div>
+    {% if isLeader %}<a class="gv-manage" href="{{ getLink('guilds') }}?action=manager&guild={{ guild_name|url_encode }}">Gerenciar Guilda</a>{% endif %}
+  </div>
+
+  {% if description is not empty %}<div class="gv-desc">{{ description|raw }}</div>{% endif %}
+
+  <table class="gv-t">
+    <tr><th style="width:120px">Rank</th><th>Nome</th><th style="width:150px">Vocação</th><th style="width:70px">Nível</th><th style="width:90px">Status</th></tr>
+    {% set anyMember = false %}
+    {% for rank in guild_members %}
+      {% if rank.members|length > 0 %}
+        {% set anyMember = true %}
+        {% for player in rank.members %}
+        <tr>
+          <td>{% if loop.first %}<b>{{ rank.rank_name }}</b>{% endif %}</td>
+          <td class="gv-name-l">
+            <a href="{{ getPlayerLink(player.getName(), false) }}">{{ player.getName() }}</a>
+            {% if player.getGuildNick() is not empty %}<span class="gv-nick"> ({{ player.getGuildNick() }})</span>{% endif %}
+          </td>
+          <td>{{ player.getVocationName() }}</td>
+          <td>{{ player.getLevel() }}</td>
+          <td>{% if player.isOnline() %}<span class="gv-on">Online</span>{% else %}<span class="gv-off">Offline</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+    {% if not anyMember %}<tr><td colspan="5" class="gv-empty">Nenhum membro nesta guilda.</td></tr>{% endif %}
+  </table>
+</div>

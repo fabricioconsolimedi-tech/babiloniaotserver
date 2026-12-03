@@ -1,0 +1,40 @@
+<style>
+.gc-wrap{max-width:720px;margin:0 auto}
+.gc-body{background:linear-gradient(#f6ead0,#ead6ac);border:1px solid #9c7b3a;border-top:0;border-radius:0 0 9px 9px;padding:20px}
+.gc-intro{color:#4a3a1c;font-size:13.5px;margin:0 0 16px}
+.gc-f{margin:0 0 14px}
+.gc-f label{display:block;color:#5a3f12;font-weight:700;font-size:13px;margin:0 0 5px}
+.gc-f .hint{color:#8a6f3f;font-size:11.5px;margin-top:4px}
+.gc-f select,.gc-f input[type=text],.gc-f input:not([type]){width:100%;max-width:360px;padding:10px 12px;border:1px solid #c9ac6e;border-radius:7px;background:#f3ebd6;color:#3a2c12;font-family:var(--body);font-size:14px;box-sizing:border-box}
+.gc-actions{display:flex;gap:10px;margin-top:18px}
+.gc-btn{border:0;border-radius:7px;padding:11px 24px;font-weight:bold;cursor:pointer;font-size:13px;color:#fff;text-decoration:none;display:inline-block}
+.gc-btn.blue{background:linear-gradient(#5a92c8,#3d6fa6);border:1px solid #2c537d}
+.gc-btn.gray{background:linear-gradient(#9a855a,#6a5633);border:1px solid #5a4728}
+.gc-btn:hover{filter:brightness(1.07)}
+</style>
+<div class="maac-content gc-wrap">
+  <div class="CaptionContainer"><div class="Text">&#128737; Fundar Guilda</div></div>
+  <div class="gc-body">
+    <p class="gc-intro">Escolha um personagem da sua conta como <b>líder</b> e dê um nome à nova guilda.</p>
+    <form action="{{ getLink('guilds') }}?action=create" method="post">
+      {{ csrf() }}
+      <input type="hidden" name="todo" value="save" />
+      <div class="gc-f">
+        <label>Líder</label>
+        <select name="name">
+          {% for player in players %}<option>{{ player }}</option>{% endfor %}
+        </select>
+        <div class="hint">Personagem que será o líder da guilda.</div>
+      </div>
+      <div class="gc-f">
+        <label>Nome da Guilda</label>
+        <input type="text" name="guild" value="" maxlength="50" placeholder="Nome da sua guilda"/>
+        <div class="hint">Escreva aqui o nome da nova guilda.</div>
+      </div>
+      <div class="gc-actions">
+        <button type="submit" class="gc-btn blue">Fundar</button>
+        <a href="{{ getLink('guilds') }}" class="gc-btn gray">Voltar</a>
+      </div>
+    </form>
+  </div>
+</div>

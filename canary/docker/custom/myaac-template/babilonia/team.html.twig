@@ -1,0 +1,52 @@
+<style>
+.tm-wrap{max-width:960px;margin:0 auto}
+.tm-intro{background:linear-gradient(#f6ead0,#ead6ac);border:1px solid #9c7b3a;border-top:0;padding:16px;color:#4a3a1c;font-size:13.5px}
+.tm-counts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.tm-count{flex:1;min-width:120px;background:#efe4c6;border:1px solid #c9ac6e;border-radius:9px;padding:12px;text-align:center}
+.tm-count .n{font-family:var(--display);font-size:26px;font-weight:900;color:#b8923d;line-height:1}
+.tm-count .l{color:#5a4420;font-size:12px;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+.tm-group{margin-top:20px;background:#f3ead2;border:1px solid #c9ac6e;border-radius:9px;overflow:hidden}
+.tm-ghead{background:linear-gradient(180deg,#5b8cc0,#234a74);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.tm-ghead .gn{font-family:var(--display);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:14px}
+.tm-ghead .gc{font-size:12px;opacity:.9}
+.tm-members{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e6d7af}
+@media(max-width:720px){.tm-members{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.tm-members{grid-template-columns:1fr}}
+.tm-m{background:#f3ead2;padding:11px 14px;display:flex;align-items:center;gap:9px}
+.tm-m .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.tm-m .dot.on{background:#38a24a;box-shadow:0 0 0 2px rgba(56,162,74,.25)}
+.tm-m .dot.off{background:#b9a06a}
+.tm-m a{color:#2c6aa0;font-weight:700;text-decoration:none}
+.tm-m a:hover{text-decoration:underline}
+.tm-empty{background:#f3ead2;border:1px solid #c9ac6e;border-top:0;padding:22px;text-align:center;color:#6a5633}
+</style>
+<div class="maac-content tm-wrap">
+  <div class="CaptionContainer"><div class="Text">&#128101; Equipe</div></div>
+
+  {% if groupmember is empty %}
+    <div class="tm-empty">Nenhum membro da equipe cadastrado.</div>
+  {% else %}
+  <div class="tm-intro">
+    Conheça quem mantém o <b>BabiloniaOT</b> funcionando — atendendo reports, organizando eventos e ajudando os jogadores todos os dias.
+    <div class="tm-counts">
+      {% for group in groupmember %}
+        <div class="tm-count"><div class="n">{{ group.members|length }}</div><div class="l">{{ group.group_name }}</div></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% for group in groupmember %}
+  <div class="tm-group">
+    <div class="tm-ghead"><span class="gn">{{ group.group_name }}</span><span class="gc">{{ group.members|length }} membro(s)</span></div>
+    <div class="tm-members">
+      {% for member in group.members %}
+      <div class="tm-m">
+        <span class="dot {{ member.status ? 'on' : 'off' }}" title="{{ member.status ? 'Online' : 'Offline' }}"></span>
+        {{ member.link|raw }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>

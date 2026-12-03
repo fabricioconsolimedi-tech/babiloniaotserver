@@ -1,0 +1,57 @@
+--[[
+  Auto-equip de anel — MECÂNICA OFICIAL do servidor (nosso OT)
+  Quando o slot do anel fica vazio, o servidor repõe automaticamente
+  um anel que o jogador JÁ POSSUI na backpack (consome 1, equipa 1).
+  Sem duplicação de itens. O jogador liga/desliga com !autoring.
+
+  >>> AJUSTE AQUI o(s) id(s) do anel que deve ser reposto, em ordem de
+      prioridade. Exemplos comuns (confirme o id do SEU anel no jogo):
+        3052 = life ring
+        3091 = ring of healing
+      Deixe apenas os que fizerem sentido no seu servidor.
+--]]
+local config = {
+  interval = 1000,           -- de quanto em quanto tempo checa (ms)
+  rings = { 3052, 3091 },    -- ids de anel a repor (prioridade)
+}
+
+local STORAGE_AUTORING = 85010  -- storage livre para guardar o liga/desliga
+
+-- Loop do servidor: percorre jogadores online e repõe o anel se preciso
+local autoRing = GlobalEvent("autoEquipRing")
+function autoRing.onThink(interval)
+  local players = Game.getPlayers()
+  for i = 1, #players do
+    local player = players[i]
+    if player:getStorageValue(STORAGE_AUTORING) ~= 0 then  -- ligado por padrao
+      if not player:getSlotItem(CONST_SLOT_RING) then
+        for r = 1, #config.rings do
+          local ringId = config.rings[r]
+          if player:getItemCount(ringId) > 0 then
+            -- consome 1 da backpack e equipa um novo no slot do anel
+            player:removeItem(ringId, 1)
+            local item = Game.createItem(ringId, 1)
+            player:addItemEx(item, false, CONST_SLOT_RING)
+            break
+          end
+        end
+      end
+    end
+  end
+  return true
+end
+autoRing:interval(config.interval)
+autoRing:register()
+
+-- Comando para o jogador ligar/desligar: !autoring
+local toggle = TalkAction("!autoring")
+function toggle.onSay(player, words, param)
+  local on = player:getStorageValue(STORAGE_AUTORING) == 0  -- estava desligado?
+  player:setStorageValue(STORAGE_AUTORING, on and -1 or 0)
+  player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE,
+    "[Servidor] Auto-equip de anel: " .. (on and "LIGADO" or "DESLIGADO"))
+  return false
+end
+toggle:groupType("normal")
+toggle:separator(" ")
+toggle:register()

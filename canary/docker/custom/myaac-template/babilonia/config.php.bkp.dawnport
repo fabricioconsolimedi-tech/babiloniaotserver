@@ -1,0 +1,22 @@
+<?php
+$config['menu_default_links_color'] = '#3a2a15';
+
+// Categorias do menu lateral (max 7 no estilo kathrine)
+$config['menu_categories'] = [
+	MENU_CATEGORY_NEWS => ['id' => 'news', 'name' => 'Notícias'],
+	MENU_CATEGORY_LIBRARY => ['id' => 'library', 'name' => 'Biblioteca'],
+	MENU_CATEGORY_COMMUNITY => ['id' => 'community', 'name' => 'Comunidade'],
+	MENU_CATEGORY_SHOP => ['id' => 'shops', 'name' => 'Loja'],
+];
+
+$config['menus'] = require __DIR__ . '/menus.php';
+
+// Vocacoes extras suportadas pelo servidor (Monk) — o Canary ja tem no vocations.xml
+// e o personagem "Monk Sample" ja existe no banco (id 6, voc 9).
+if (isset($config['vocations']) && is_array($config['vocations'])) {
+	$config['vocations'][9]  = 'Monk';
+	$config['vocations'][10] = 'Exalted Monk';
+}
+if (isset($config['character_samples']) && is_array($config['character_samples'])) {
+	$config['character_samples'][9] = 'Monk Sample';
+}

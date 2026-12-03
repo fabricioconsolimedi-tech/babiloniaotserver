@@ -1,0 +1,47 @@
+<style>
+.ba-wrap{max-width:960px;margin:0 auto}
+.ba-t{width:100%;border-collapse:collapse;background:#f3ead2;border:1px solid #c9ac6e;border-top:0}
+.ba-t th{background:#dcc191;color:#5a3f12;text-align:left;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.3px;padding:11px 14px;border-bottom:1px solid #c9ac6e}
+.ba-t td{padding:10px 14px;border-top:1px solid #e6d7af;color:#3a2c12;font-size:13.5px;vertical-align:middle}
+.ba-t tr:nth-child(even) td{background:#efe4c6}
+.ba-t .ba-name a{color:#2c6aa0;font-weight:700;text-decoration:none}
+.ba-t .ba-name a:hover{text-decoration:underline}
+.ba-exp{font-weight:700;color:#9a3b2e;white-space:nowrap}
+.ba-empty{background:#f3ead2;border:1px solid #c9ac6e;border-top:0;padding:22px;text-align:center;color:#6a5633}
+.ba-pag{display:flex;gap:6px;justify-content:center;background:#f3ead2;border:1px solid #c9ac6e;border-top:0;border-radius:0 0 9px 9px;padding:14px}
+.ba-pag a,.ba-pag span{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-weight:700;text-decoration:none;font-size:13px}
+.ba-pag a{background:linear-gradient(#5a92c8,#3d6fa6);color:#fff;border:1px solid #2c537d}
+.ba-pag .cur{background:#dcc191;color:#5a3f12;border:1px solid #c9ac6e}
+</style>
+<div class="maac-content ba-wrap">
+  <div class="CaptionContainer"><div class="Text">&#128683; Banimentos</div></div>
+
+  {% if bans|length < 1 %}
+    <div class="ba-empty">Nenhum banimento registrado.</div>
+  {% else %}
+  <table class="ba-t">
+    <tr>
+      <th>Personagem</th>
+      <th>Motivo</th>
+      <th style="width:170px">Banido</th>
+      <th style="width:130px">Expira</th>
+    </tr>
+    {% for ban in bans %}
+    <tr>
+      <td class="ba-name">{{ ban.player|raw }}</td>
+      <td>{% if configBans.hasReason %}{{ ban.reason }}{% else %}{{ ban.comment }}{% endif %}</td>
+      <td>{{ ban.addedTime|raw }}</td>
+      <td class="ba-exp">{{ ban.expires|raw }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  {% if page > 1 or nextPage %}
+  <div class="ba-pag">
+    {% if page > 1 %}<a href="{{ getLink('bans') }}/{{ (page - 1) }}">&lsaquo;</a>{% endif %}
+    <span class="cur">{{ page }}</span>
+    {% if nextPage %}<a href="{{ getLink('bans') }}/{{ (page + 1) }}">&rsaquo;</a>{% endif %}
+  </div>
+  {% endif %}
+</div>

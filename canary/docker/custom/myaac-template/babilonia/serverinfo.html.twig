@@ -1,0 +1,203 @@
+{#
+  BabiloniaOT — Server Info completo (override do template babilonia)
+  Substitui system/templates/serverinfo.html.twig
+  Rates/Skill/Magic batem com custom/stages.lua. Mecânicas custom (party, stamina,
+  comandos de guild) refletem o que será configurado no servidor.
+#}
+<div class="bc-si">
+
+  {# ===== Rates do Servidor ===== #}
+  <div class="bc-si-panel">
+    <div class="h">★ Rates do Servidor</div>
+    <div class="bc-si-rates">
+      <div class="lbl">Experiência</div>
+      <table class="bc-si-t grid3">
+        <tr class="hd"><td>Do Level</td><td>Até Level</td><td>Multiplicador</td></tr>
+        <tr><td>1</td><td>8</td><td><b>50x</b></td></tr>
+        <tr><td>9</td><td>50</td><td><b>80x</b></td></tr>
+        <tr><td>51</td><td>100</td><td><b>60x</b></td></tr>
+        <tr><td>101</td><td>150</td><td><b>40x</b></td></tr>
+        <tr><td>151</td><td>200</td><td><b>30x</b></td></tr>
+        <tr><td>201</td><td>300</td><td><b>15x</b></td></tr>
+        <tr><td>301</td><td>400</td><td><b>12x</b></td></tr>
+        <tr><td>401</td><td>500</td><td><b>10x</b></td></tr>
+        <tr><td>501</td><td>600</td><td><b>7x</b></td></tr>
+        <tr><td>601</td><td>700</td><td><b>6x</b></td></tr>
+        <tr><td>701</td><td>800</td><td><b>5x</b></td></tr>
+        <tr><td>801</td><td>900</td><td><b>4x</b></td></tr>
+        <tr><td>901</td><td>1000</td><td><b>3x</b></td></tr>
+        <tr><td>1001</td><td>1200</td><td><b>2x</b></td></tr>
+        <tr><td>1201</td><td>1400</td><td><b>1.5x</b></td></tr>
+        <tr><td>1401</td><td>∞</td><td><b>1.2x</b></td></tr>
+      </table>
+    </div>
+    <div class="bc-si-rates">
+      <div class="lbl">Skill</div>
+      <table class="bc-si-t grid3">
+        <tr class="hd"><td>Do Skill</td><td>Até Skill</td><td>Multiplicador</td></tr>
+        <tr><td>1</td><td>80</td><td><b>10x</b></td></tr>
+        <tr><td>81</td><td>100</td><td><b>7x</b></td></tr>
+        <tr><td>101</td><td>120</td><td><b>4x</b></td></tr>
+        <tr><td>121</td><td>∞</td><td><b>2x</b></td></tr>
+      </table>
+    </div>
+    <div class="bc-si-rates">
+      <div class="lbl">Magic</div>
+      <table class="bc-si-t grid3">
+        <tr class="hd"><td>Do Magic</td><td>Até Magic</td><td>Multiplicador</td></tr>
+        <tr><td>0</td><td>80</td><td><b>10x</b></td></tr>
+        <tr><td>81</td><td>100</td><td><b>7x</b></td></tr>
+        <tr><td>101</td><td>120</td><td><b>4x</b></td></tr>
+        <tr><td>121</td><td>130</td><td><b>3x</b></td></tr>
+        <tr><td>131</td><td>∞</td><td><b>2x</b></td></tr>
+      </table>
+    </div>
+  </div>
+
+  {# ===== Casas ===== #}
+  <div class="bc-si-panel">
+    <div class="h">⌂ Casas</div>
+    <table class="bc-si-t">
+      <tr><td class="k">Nível necessário para dar lance em casa</td><td class="v"><b>300</b></td></tr>
+      <tr><td class="k">Duração do lance <i>(tempo de leilão)</i></td><td class="v"><b>2 dias</b></td></tr>
+      <tr><td class="k">Intervalo de pagamento do aluguel</td><td class="v"><b>7 dias</b></td></tr>
+    </table>
+    <div class="bc-si-note">Se você ficar <b class="off">offline</b> por mais de 7 dias (Free) ou 10 dias (VIP), você perderá sua casa.</div>
+    <div class="bc-si-sub">Comandos de Casa</div>
+    <table class="bc-si-t grid2">
+      <tr class="hd"><td>Comando</td><td>Descrição</td></tr>
+      <tr><td class="cmd">aleta sio</td><td>Abre a lista de personagens convidados para entrar na sua casa</td></tr>
+      <tr><td class="cmd">aleta som</td><td>Abre a lista de co-owners da sua casa</td></tr>
+      <tr><td class="cmd">aleta grav</td><td>Utilize virado para a porta que deseja liberar ao jogador e o coloque na lista (acrescente "nickname")</td></tr>
+      <tr><td class="cmd">alana sio "name"</td><td>Expulsa um jogador da sua casa</td></tr>
+    </table>
+  </div>
+
+  {# ===== Comandos do Jogador ===== #}
+  <div class="bc-si-panel">
+    <div class="h">&gt;_ Comandos do Jogador</div>
+    <table class="bc-si-t grid2">
+      <tr class="hd"><td>Comando</td><td>Descrição</td></tr>
+      <tr><td class="cmd">!b</td><td>Envia uma mensagem vermelha para todos os membros da guilda online</td></tr>
+      <tr><td class="cmd">!outfit</td><td>Muda o outfit de todos os membros da guilda online (cooldown de 5 minutos)</td></tr>
+      <tr><td class="cmd">!target</td><td>Marca um alvo com uma moldura amarela visível apenas para membros da guilda</td></tr>
+    </table>
+  </div>
+
+  {# ===== Bônus de Party ===== #}
+  <div class="bc-si-panel">
+    <div class="h">⚑ Bônus de Party</div>
+    <div class="bc-si-note">Bônus de experiência baseado na composição da party com diferentes vocações.</div>
+    <table class="bc-si-t">
+      <tr><td class="k">Party com <b>mesma</b> vocação</td><td class="v"><b class="on">+20%</b></td></tr>
+      <tr><td class="k">Party com <b>2 diferentes</b> vocações</td><td class="v"><b class="on">+35%</b></td></tr>
+      <tr><td class="k">Party com <b>3 diferentes</b> vocações</td><td class="v"><b class="on">+70%</b></td></tr>
+      <tr><td class="k">Party com <b>4 diferentes</b> vocações</td><td class="v"><b class="on">+100%</b></td></tr>
+    </table>
+  </div>
+
+  {# ===== Stamina ===== #}
+  <div class="bc-si-panel">
+    <div class="h">⏱ Stamina</div>
+    <div class="bc-si-sub">Efeitos de Stamina</div>
+    <table class="bc-si-t grid2">
+      <tr class="hd"><td>Faixa de Stamina</td><td>Efeito</td></tr>
+      <tr><td class="cmd">42:00 ~ 39:00</td><td><span class="on">EXP Bônus (+50% da rate do level)</span></td></tr>
+      <tr><td class="cmd">38:59 ~ 14:00</td><td>EXP Normal (Rate do level)</td></tr>
+      <tr><td class="cmd">13:59 ~ 00:00</td><td><span class="warn">EXP Reduzida (-50% da rate do level)</span></td></tr>
+      <tr><td class="cmd">08:00 ~ 00:00</td><td><span class="off">Criaturas não dropam loot</span></td></tr>
+    </table>
+    <div class="bc-si-sub"><span class="warn">Stamina Laranja</span> — Regeneração</div>
+    <table class="bc-si-t grid2">
+      <tr class="hd"><td>Condição</td><td>Regeneração</td></tr>
+      <tr><td>A cada 3 minutos offline ou dormindo</td><td><b>+1 minuto</b></td></tr>
+      <tr><td>A cada 6 minutos atacando um trainer</td><td><b>+1 minuto</b></td></tr>
+      <tr><td>A cada 3 minutos em zona de proteção</td><td><b>+1 minuto</b></td></tr>
+    </table>
+    <div class="bc-si-sub"><span class="on">Stamina Verde</span> — Regeneração</div>
+    <table class="bc-si-t grid2">
+      <tr class="hd"><td>Condição</td><td>Regeneração</td></tr>
+      <tr><td>A cada 6 minutos offline ou dormindo</td><td><b>+1 minuto</b></td></tr>
+      <tr><td>A cada 6 minutos atacando um trainer</td><td><b>+1 minuto</b></td></tr>
+      <tr><td>A cada 5 minutos em zona de proteção</td><td><b>+1 minuto</b></td></tr>
+    </table>
+  </div>
+
+  {# ===== Regeneração ===== #}
+  <div class="bc-si-panel">
+    <div class="h">♥ Regeneração</div>
+    <table class="bc-si-t bc-regen">
+      <tr class="hd">
+        <td rowspan="2">#</td>
+        <td colspan="2">Vocação Comum</td>
+        <td colspan="2">Vocação Promovida</td>
+      </tr>
+      <tr class="hd2">
+        <td>HP/cada 4 seg.</td><td>MP/cada 4 seg.</td>
+        <td>HP/cada 3 seg.</td><td>MP/cada 3 seg.</td>
+      </tr>
+      <tr><td class="voc">Knight</td><td class="hp">20</td><td class="mp">5</td><td class="hp">20</td><td class="mp">5</td></tr>
+      <tr><td class="voc">Paladin</td><td class="hp">10</td><td class="mp">10</td><td class="hp">10</td><td class="mp">10</td></tr>
+      <tr><td class="voc">Sorcerer</td><td class="hp">5</td><td class="mp">20</td><td class="hp">5</td><td class="mp">20</td></tr>
+      <tr><td class="voc">Druid</td><td class="hp">5</td><td class="mp">20</td><td class="hp">5</td><td class="mp">20</td></tr>
+      <tr><td class="voc">Monk</td><td class="hp">8</td><td class="mp">10</td><td class="hp">8</td><td class="mp">10</td></tr>
+    </table>
+  </div>
+
+  {# ===== Frags ===== #}
+  <div class="bc-si-panel">
+    <div class="h">☠ Frags</div>
+    <div class="bc-si-note">Sistema de skull só se aplica a mundos Retro e Open PvP. Mundos Optional PvP não possuem sistema de skull.</div>
+    <table class="bc-si-t grid2">
+      <tr class="hd"><td>Categoria</td><td>Duração</td></tr>
+      <tr><td>Frag</td><td><b>12 horas</b></td></tr>
+      <tr><td>Red Skull</td><td><b>5 dias</b></td></tr>
+      <tr><td>Black Skull</td><td><b>14 dias</b></td></tr>
+    </table>
+    <table class="bc-si-t grid4" style="margin-top:12px">
+      <tr class="hd"><td>Kills Necessárias</td><td>Diário</td><td>Semanal</td><td>Mensal</td></tr>
+      <tr><td>Red Skull</td><td><b>7</b></td><td><b>14</b></td><td><b>21</b></td></tr>
+    </table>
+    <div class="bc-si-note" style="margin-top:12px">O <b>Black Skull</b> não depende de um número de kills: ele é obtido ao cometer uma <b>morte injustificada enquanto você já está com Red Skull</b>. Nesse caso o Red Skull passa a Black Skull (duração de <b>14 dias</b>).</div>
+  </div>
+
+  <div class="bc-si-panel">
+    <div class="h">Importante</div>
+    <div class="bc-si-note">Respeite as nossas <a href="{{ getLink('regras') }}">regras</a>. Denuncie violações (bots, jogadores quebrando regras, etc.) dentro do jogo com <b>Ctrl + R</b>.</div>
+  </div>
+
+</div>
+
+<style>
+.bc-si{max-width:860px;margin:0 auto;}
+.bc-si-hero{text-align:center;margin:0 0 16px;}
+.bc-si-hero .name{font-family:'Cinzel',Georgia,serif;font-size:28px;color:#7a5a1a;text-shadow:0 1px 0 #fff3d6;}
+.bc-si-hero .links{margin-top:6px;color:#5a4420;font-size:14px;}
+.bc-si-hero .links a{color:#3d6fa6;font-weight:bold;}
+.bc-si-panel{border:1px solid #9c7b3a;border-radius:9px;overflow:hidden;margin:0 0 16px;box-shadow:0 2px 5px rgba(0,0,0,.2);}
+.bc-si-panel .h{background:linear-gradient(#5a92c8,#3d6fa6);color:#fff;font-weight:bold;text-transform:uppercase;
+  letter-spacing:.5px;font-size:14px;padding:9px 14px;border-bottom:1px solid #2c537d;}
+.bc-si-t{width:100%;border-collapse:collapse;background:linear-gradient(#f6ead0,#ead6ac);}
+.bc-si-t td{padding:8px 14px;color:#3a2c12;border-bottom:1px solid rgba(156,123,58,.22);}
+.bc-si-t tr:last-child td{border-bottom:none;}
+.bc-si-t td.k{width:55%;color:#3a2c12;}
+.bc-si-t .on{color:#1f7a3a;font-weight:bold;}
+.bc-si-t .off{color:#b23;font-weight:bold;}
+.bc-si-t .warn{color:#c47a1a;font-weight:bold;}
+.bc-si-t a{color:#2c6aa0;font-weight:bold;}
+.bc-si-t tr.hd td,.bc-si-t tr.hd2 td{background:#dcc191;color:#5a3f12;font-weight:bold;text-transform:uppercase;font-size:12px;letter-spacing:.3px;}
+.bc-si-t td.cmd{font-family:var(--body);color:#5a3f12;font-weight:bold;white-space:nowrap;background:rgba(201,172,110,.18);}
+.bc-si-t.grid3 td,.bc-si-t.grid2 td,.bc-si-t.grid4 td{text-align:left;}
+.bc-si-t.grid3 td:nth-child(n+2){width:28%;}
+.bc-si-rates{display:flex;align-items:stretch;}
+.bc-si-rates .lbl{flex:0 0 120px;display:flex;align-items:center;justify-content:center;
+  background:#e2cd9a;color:#5a3f12;font-weight:bold;font-size:15px;border-right:1px solid #c9ac6e;border-bottom:1px solid #c9ac6e;}
+.bc-si-rates .bc-si-t{flex:1;}
+.bc-si-rates:last-child .lbl{border-bottom:none;}
+.bc-si-note{background:#e9d8b2;color:#5a4420;padding:11px 14px;line-height:1.5;border-bottom:1px solid rgba(156,123,58,.22);}
+.bc-si-sub{padding:10px 14px 4px;color:#5a3f12;font-weight:bold;background:linear-gradient(#f6ead0,#ead6ac);}
+.bc-regen td{text-align:center;}
+.bc-regen td.voc{text-align:left;font-weight:bold;color:#5a3f12;}
+.bc-regen td.hp{color:#b23;font-weight:bold;}
+.bc-regen td.mp{color:#2c6aa0;font-weight:bold;}
+</style>

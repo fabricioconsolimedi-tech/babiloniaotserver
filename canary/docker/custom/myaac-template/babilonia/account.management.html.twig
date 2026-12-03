@@ -1,0 +1,140 @@
+{#
+  BabiloniaOT — Minha Conta (override do template babilonia)
+  Ordem: Minhas Denúncias, Suporte, Status da Conta (estilo VIP), Meus Personagens, Registros.
+  Benefícios VIP exibidos são o alvo (estilo Rubinot) — sistema VIP no servidor é fase futura.
+#}
+<div class="bc-acc">
+
+  {# ===== Minhas Denúncias ===== #}
+  <div class="bc-acc-panel">
+    <div class="h">Minhas Denúncias</div>
+    <div class="body">
+      <p style="color:#5a4420;margin:0 0 10px">Acompanhe o status das suas denúncias de jogadores.</p>
+      <div class="bc-acc-actions">
+        <a class="bc-btn" href="{{ getLink('denuncias') }}">Ver Minhas Denúncias</a>
+        <a class="bc-btn ghost" href="{{ getLink('denuncias') }}">Fazer Denúncia</a>
+      </div>
+    </div>
+  </div>
+
+  {# ===== Suporte ===== #}
+  <div class="bc-acc-panel">
+    <div class="h">Suporte</div>
+    <div class="body">
+      <p style="color:#5a4420;margin:0 0 10px"><b>Meus Tickets</b> — visualize seus tickets de suporte ou crie um novo.</p>
+      <div class="bc-acc-actions">
+        <a class="bc-btn ok" href="{{ getLink('tickets') }}">Abrir Ticket</a>
+        <a class="bc-btn ghost" href="{{ getLink('tickets') }}">Ver Tickets</a>
+      </div>
+    </div>
+  </div>
+
+  {# ===== Status da Conta (estilo VIP) ===== #}
+  {% set premDays = account_logged.getPremDays() %}
+  <div class="bc-acc-panel">
+    <div class="h">Status da Conta</div>
+    <div class="body">
+      <div class="bc-vip">
+        <div class="bc-vip-crown">
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M2 8l4.5 3.5L12 4l5.5 7.5L22 8v10H2V8zm2 12h16v2H4v-2z"/></svg>
+        </div>
+        <div class="bc-vip-info">
+          {% if premDays > 0 %}
+            <div class="bc-vip-title on">Conta Premium</div>
+            <div class="bc-vip-sub">Seu Premium expira em aproximadamente <b>{{ premDays }}</b> dia(s).</div>
+          {% else %}
+            <div class="bc-vip-title off">Conta Grátis</div>
+            <div class="bc-vip-sub">Adquira Premium e libere as vantagens exclusivas.</div>
+          {% endif %}
+          <div class="bc-vip-mail">{{ account_email }}</div>
+        </div>
+        <div class="bc-vip-btns">
+          <a class="bc-btn" href="{{ getLink('account/change-info') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 000-2l2-1.6-2-3.4-2.5 1a7.6 7.6 0 00-1.7-1l-.4-2.6h-4l-.4 2.6a7.6 7.6 0 00-1.7 1l-2.5-1-2 3.4L4 11a7.8 7.8 0 000 2l-2 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1112 8.5a3.5 3.5 0 010 7z"/></svg>Gerenciar Conta</a>
+          <a class="bc-btn" href="{{ getLink('points') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 8l4.5 3.5L12 4l5.5 7.5L22 8v9H2V8zm2 11h16v2H4z"/></svg>Comprar Tempo VIP</a>
+          <a class="bc-btn" href="{{ getLink('points') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 7.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6L8.2 10l2.6-.4z"/></svg>Comprar Babilonia Coins</a>
+        </div>
+      </div>
+
+      <div class="bc-perks">
+        <div class="perk"><span class="pi orange">⚡</span><span>Cada monstro derrotado concede <b>10% de bônus</b> de experiência</span></div>
+        <div class="perk"><span class="pi blue">⚔</span><span>Armas de exercício iniciam automaticamente após a anterior terminar</span></div>
+        <div class="perk"><span class="pi purple">✦</span><span>Receba todas as 7 bênçãos ao comprar do NPC da Inquisição</span></div>
+      </div>
+
+      <div class="bc-acc-actions" style="margin-top:14px">
+        <a class="bc-btn ghost" href="{{ getLink('account/change-password') }}">Alterar Senha</a>
+        <a class="bc-btn ghost" href="{{ getLink('account/change-email') }}">Alterar E-mail</a>
+        {% if recovery_key is empty %}<a class="bc-btn" href="{{ getLink('account/register') }}">Registrar Conta</a>{% endif %}
+        <a class="bc-btn danger" href="{{ getLink('account/logout') }}">Sair</a>
+      </div>
+      {% if recovery_key is not empty %}<div class="bc-acc-rk">Chave de recuperação: <b>{{ recovery_key }}</b></div>{% endif %}
+    </div>
+  </div>
+
+  {# ===== Meus Personagens (estilo lista de personagens) ===== #}
+  <div class="bc-acc-panel">
+    <div class="h">Meus Personagens <span class="count">{{ players|length }}</span></div>
+    <div class="body">
+      {% if players|length > 0 %}
+      <table class="bc-acc-t bc-acc-chars2">
+        <tr class="hd"><td>Nome</td><td>Nível / Vocação</td><td>Status</td></tr>
+        {% for player in players %}
+          <tr>
+            <td><span class="bc-dot {{ player.isOnline() ? 'on' : 'off' }}"></span><a class="charlink" href="{{ getLink('characters/' ~ player.getName()|urlencode) }}">{{ player.getName() }}</a>{% if player.isDeleted() %} <span class="del">[DELETADO]</span>{% endif %}</td>
+            <td>{{ player.getLevel() }} {{ player.getVocationName() }}</td>
+            <td>{% if player.isOnline() %}<span class="on">Online</span>{% else %}<span class="off">Offline</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </table>
+      {% else %}<p style="color:#5a4420">Você ainda não tem personagens. Crie o seu primeiro!</p>{% endif %}
+      <div class="bc-acc-actions">
+        <a class="bc-btn" href="{{ getLink('account/characters/create') }}">Criar Personagem</a>
+        <a class="bc-btn danger" href="{{ getLink('account/characters/delete') }}">Deletar Personagem</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.bc-acc{max-width:900px;margin:0 auto;}
+.bc-acc-panel{border:1px solid #9c7b3a;border-radius:9px;overflow:hidden;margin:0 0 16px;box-shadow:0 2px 5px rgba(0,0,0,.2);}
+.bc-acc-panel .h{background:linear-gradient(#5a92c8,#3d6fa6);color:#fff;font-weight:bold;text-transform:uppercase;
+  letter-spacing:.5px;font-size:14px;padding:9px 14px;border-bottom:1px solid #2c537d;display:flex;align-items:center;gap:8px;}
+.bc-acc-panel .h .count{background:rgba(255,255,255,.25);border-radius:10px;padding:1px 9px;font-size:12px;}
+.bc-acc-panel .body{background:linear-gradient(#f6ead0,#ead6ac);padding:14px 16px;}
+.bc-acc-t{width:100%;border-collapse:collapse;}
+.bc-acc-t td{padding:8px 12px;color:#3a2c12;border-bottom:1px solid rgba(156,123,58,.22);vertical-align:top;}
+.bc-acc-t tr:last-child td{border-bottom:none;}
+.bc-acc-t .on{color:#1f7a3a;font-weight:bold;}
+.bc-acc-t .off{color:#9c3b2e;}
+.bc-acc-t .del{color:#b23;font-size:11px;}
+.bc-acc-chars2 tr.hd td,.bc-acc-log tr.hd td{background:#dcc191;color:#5a3f12;font-weight:bold;text-transform:uppercase;font-size:12px;}
+.bc-acc-chars2 .charlink{color:#5f8fbf;font-weight:bold;}
+.bc-acc-chars2 .charlink:hover{color:#3d6fa6;text-decoration:underline;}
+.bc-acc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.bc-btn{display:inline-block;background:linear-gradient(#5a92c8,#3d6fa6);border:1px solid #2c537d;color:#fff !important;
+  font-weight:bold;padding:9px 16px;border-radius:6px;text-decoration:none !important;font-size:13px;}
+.bc-btn:hover{filter:brightness(1.08);}
+.bc-btn.ghost{background:linear-gradient(#e7d3a6,#d8bf86);color:#3a2c12 !important;border-color:#9c7b3a;}
+.bc-btn.gold{background:linear-gradient(#caa23f,#a9842c);color:#2a1f08 !important;border-color:#806018;}
+.bc-btn.ok{background:linear-gradient(#5a9a3a,#3c6624);border-color:#76b84e;}
+.bc-btn.danger{background:linear-gradient(#b5563f,#8f3c2c);border-color:#6e2c1f;}
+.bc-acc-rk{margin-top:12px;color:#3a2c12;background:#efe0bd;border:1px dashed #9c7b3a;border-radius:6px;padding:10px 12px;}
+/* VIP */
+.bc-vip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.bc-vip-crown{width:54px;height:54px;border-radius:11px;background:linear-gradient(#2e9e6a,#1f7a4f);display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 2px 5px rgba(0,0,0,.2);}
+.bc-vip-info{flex:1;min-width:190px;}
+.bc-vip-title{font-size:20px;font-weight:bold;font-family:'Cinzel',Georgia,serif;}
+.bc-vip-title.on{color:#1f7a3a;} .bc-vip-title.off{color:#9c3b2e;}
+.bc-vip-sub{color:#5a4420;margin-top:2px;}
+.bc-vip-mail{color:#6a5633;font-size:12px;margin-top:3px;}
+.bc-vip-btns{display:flex;flex-direction:column;gap:7px;flex:0 0 auto;}
+.bc-vip-btns .bc-btn{display:flex;align-items:center;gap:8px;text-align:left;}
+.bc-vip-btns .bc-btn svg{width:16px;height:16px;flex:0 0 auto;}
+.bc-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+@media(max-width:640px){.bc-perks{grid-template-columns:1fr;} .bc-vip-btns{width:100%;}}
+.perk{background:#efe0bd;border:1px solid #c9ac6e;border-radius:8px;padding:10px;display:flex;align-items:flex-start;gap:9px;color:#5a4420;font-size:12.5px;line-height:1.4;}
+.perk .pi{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex:0 0 auto;}
+.perk .pi.orange{background:#e8902f;} .perk .pi.blue{background:#3d6fa6;} .perk .pi.purple{background:#8257c4;}
+</style>

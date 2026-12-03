@@ -1,0 +1,216 @@
+<?php defined('MYAAC') or die('Direct access not allowed!'); ?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<?php echo template_place_holder('head_start'); ?>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="<?php echo $template_path; ?>/style.css" type="text/css" />
+	<script type="text/javascript" src="tools/basic.js"></script>
+	<script type="text/javascript"><?php require 'javascript.php'; ?></script>
+	<?php echo template_place_holder('head_end'); ?>
+</head>
+<body>
+<?php echo template_place_holder('body_start'); ?>
+<?php $menus = get_template_menus(); $onlineCount = (isset($status['online']) && $status['online']) ? (int)$status['players'] : 0; ?>
+<?php $i18n = [
+  'Latest News' => 'Últimas Notícias', 'News Archive' => 'Arquivo de Notícias', 'Changelog' => 'Mudanças',
+  'Account Management' => 'Gerenciamento de Conta', 'My Account' => 'Minha Conta',
+  'Register Account' => 'Registrar Conta', 'Create Account' => 'Criar Conta', 'Create Character' => 'Criar Personagem',
+  'Delete Character' => 'Deletar Personagem', 'Change Info' => 'Alterar Informações',
+  'Change Information' => 'Alterar Informações', 'Change Password' => 'Alterar Senha', 'Change Email' => 'Alterar E-mail',
+  'Change E-mail' => 'Alterar E-mail', 'Logout' => 'Sair', 'Lost Account?' => 'Conta Perdida?',
+  'General Information' => 'Informações Gerais', 'Characters' => 'Personagens', 'Character' => 'Personagem',
+  'Who is Online?' => 'Quem está Online?', 'Who Is Online?' => 'Quem está Online?', 'Highscores' => 'Rankings',
+  'Last Kills' => 'Últimas Mortes', 'Houses' => 'Casas', 'Guilds' => 'Guildas', 'Guild' => 'Guilda',
+  'Bans' => 'Banimentos', 'Team' => 'Equipe', 'Monsters' => 'Monstros', 'Spells' => 'Magias',
+  'Server Info' => 'Info do Servidor', 'Commands' => 'Comandos', 'Server Rules' => 'Regras do Servidor',
+  'Rules' => 'Regras', 'Downloads' => 'Download', 'Download' => 'Download', 'Gallery' => 'Galeria',
+  'Buy Points' => 'Comprar Coins', 'Shop Offer' => 'Loja', 'Shop History' => 'Histórico da Loja',
+  'Forum' => 'Fórum', 'FAQ' => 'Perguntas Frequentes',
+  'Account Name' => 'Nome da Conta', 'Account Status' => 'Status da Conta', 'Email Address' => 'Endereço de E-mail',
+  'E-mail Address' => 'Endereço de E-mail', 'Last Login' => 'Último Login', 'Created' => 'Criado em',
+  'Free Account' => 'Conta Grátis', 'Premium Account' => 'Conta Premium', 'Registered' => 'Registrado',
+  'Name' => 'Nome', 'Level' => 'Nível', 'Vocation' => 'Vocação', 'World' => 'Mundo', 'Points' => 'Pontos',
+  'Experience' => 'Experiência', 'Status' => 'Status', 'Rank' => 'Posição', 'Online' => 'Online', 'Offline' => 'Offline',
+  'Password' => 'Senha', 'Email' => 'E-mail', 'Submit' => 'Enviar', 'Save' => 'Salvar', 'Search' => 'Buscar',
+  'Back' => 'Voltar', 'Yes' => 'Sim', 'No' => 'Não', 'Edit' => 'Editar', 'Delete' => 'Deletar', 'Hide' => 'Ocultar',
+  'Show' => 'Mostrar', 'Comment on this news' => 'Comentar esta notícia',
+  'Server Online' => 'Servidor Online', 'Server Offline' => 'Servidor Offline',
+  'Players Online' => 'Jogadores Online', 'Welcome' => 'Bem-vindo',
+  'You don\'t have Premium Account' => 'Você não tem Conta Premium',
+  'Your account page' => 'Sua página de conta',
+  'Public Information' => 'Informações Públicas', 'Real name' => 'Nome Real', 'Location' => 'Localização',
+  'Account Logs' => 'Registros da Conta', 'Account Information' => 'Informações da Conta',
+  'Welcome to your account page' => 'Bem-vindo à sua página de conta',
+  'You can register your account for increased protection. Click on' => 'Você pode registrar sua conta para mais proteção. Clique em',
+  'and get your free recovery key today!' => 'e receba sua chave de recuperação grátis hoje!',
+  'Please logout before attempting to create a new account.' => 'Saia da sua conta antes de criar uma nova conta.',
+  'Create a new account' => 'Criar uma nova conta', 'Login' => 'Entrar',
+  'player online' => 'jogador online', 'players online' => 'jogadores online',
+  'No characters' => 'Nenhum personagem', 'Guild' => 'Guilda', 'Town' => 'Cidade', 'Sex' => 'Sexo',
+  'Male' => 'Masculino', 'Female' => 'Feminino', 'Last seen' => 'Visto por último', 'Comment' => 'Comentário',
+  'Recovery Key' => 'Chave de Recuperação', 'Confirm Password' => 'Confirmar Senha', 'Repeat Password' => 'Repetir Senha',
+]; ?>
+
+
+<!-- ICONES ORIGINAIS -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="f-br" viewBox="0 0 24 16"><rect width="24" height="16" fill="#009b3a"/><path d="M12 2 22 8 12 14 2 8z" fill="#fedf00"/><circle cx="12" cy="8" r="3.3" fill="#002776"/></symbol>
+  <symbol id="f-us" viewBox="0 0 24 16"><rect width="24" height="16" fill="#fff"/><g fill="#b22234"><rect width="24" height="2.28"/><rect y="4.57" width="24" height="2.28"/><rect y="9.14" width="24" height="2.28"/><rect y="13.7" width="24" height="2.3"/></g><rect width="10.5" height="8.85" fill="#3c3b6e"/></symbol>
+  <symbol id="f-es" viewBox="0 0 24 16"><rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/></symbol>
+  <symbol id="i-crest" viewBox="0 0 64 64"><path d="M32 3 59 13v21c0 15-11 24-27 27C16 58 5 49 5 34V13z" fill="#efe0bd" stroke="currentColor" stroke-width="2.5"/><path d="M22 25h20v4l-4 3 4 3v4H22v-4l4-3-4-3z" fill="currentColor"/><path d="M32 14l3 6 6 .6-4.5 4 1.4 6.4L32 34l-5.9 3 1.4-6.4-4.5-4 6-.6z" fill="#8a6a2e"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M50 10 30 30l-4 4 4 4 4-4L54 14z" fill="currentColor" stroke="none"/><path d="M30 34 14 50"/><path d="M18 46l-6 6 4 4 6-6" fill="currentColor" stroke="none"/><path d="M24 44l-4 4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 6 54 13v16c0 15-10 23-22 29C20 52 10 44 10 29V13z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 14v34M18 22h28" stroke="currentColor" stroke-width="3" fill="none"/></symbol>
+  <symbol id="i-potion" viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" fill="none"><path d="M27 8h10v10l9 20a10 10 0 0 1-9 14H27a10 10 0 0 1-9-14l9-20z"/><path d="M20 36h24"/></symbol>
+  <symbol id="i-scroll" viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" fill="none"><rect x="16" y="12" width="32" height="40" rx="3"/><path d="M12 16a4 4 0 0 1 8 0v32M52 48a4 4 0 0 1-8 0V16"/><path d="M24 24h16M24 32h16M24 40h10"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="15" fill="none" stroke="#8a6a2e" stroke-width="2"/><path d="M27 24h8a5 5 0 0 1 0 10h-8m0-10v16" stroke="currentColor" stroke-width="3" fill="none"/></symbol>
+  <symbol id="i-dragon" viewBox="0 0 64 64" fill="currentColor"><path d="M8 40c6-2 10-8 10-8s-4 1-7-1c5-1 9-6 9-6-2 0-5-1-5-1 7-2 12-9 12-9l3 6 10-4-3 7 10 1-7 5 6 6-9-1 2 9-7-6-5 8-3-9-9 4z"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" fill="none"><path d="M16 30a16 16 0 0 1 32 0v8l-4 4v6H24v-6l-4-4z"/><circle cx="25" cy="30" r="4" fill="currentColor"/><circle cx="39" cy="30" r="4" fill="currentColor"/><path d="M30 44v4M34 44v4"/></symbol>
+  <symbol id="i-castle" viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" fill="none"><path d="M12 54V26l5-4 5 4V18h4v6l6-5 6 5v-6h4v8l5-4 5 4v28z"/><rect x="28" y="40" width="8" height="14" fill="currentColor"/></symbol>
+  <symbol id="i-helm" viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" fill="none"><path d="M16 28a16 16 0 0 1 32 0v16a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z"/><path d="M16 34h32M30 34v16M34 34v16"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 64 64" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M20 14h24l10 14-22 24L10 28z"/><path d="M10 28h44M24 14l8 38M40 14l-8 38"/></symbol>
+  <symbol id="i-down" viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" fill="none"><path d="M32 12v28M20 30l12 12 12-12"/><path d="M14 50h36"/></symbol>
+  <symbol id="i-discord" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4.4A17 17 0 0 0 15.8 3l-.3.5a14 14 0 0 1 3.7 1.3 13 13 0 0 0-11.3 0A14 14 0 0 1 11.6 3.5L11.2 3A17 17 0 0 0 7 4.4C3.9 9 3 13.6 3.4 18a17 17 0 0 0 5.2 2.6l.6-1a11 11 0 0 1-1.8-.9l.4-.3a12 12 0 0 0 10.4 0l.4.3a11 11 0 0 1-1.8.9l.6 1A17 17 0 0 0 23 18c.5-5.2-.9-9.7-3-13.6zM9.5 15.3c-1 0-1.9-1-1.9-2.1 0-1.2.8-2.1 1.9-2.1s1.9 1 1.9 2.1-.9 2.1-1.9 2.1zm5 0c-1 0-1.9-1-1.9-2.1 0-1.2.9-2.1 1.9-2.1s1.9 1 1.9 2.1-.9 2.1-1.9 2.1z"/></symbol>
+</defs></svg>
+
+<div id="bgart"></div>
+
+<!-- BANNER -->
+<div class="banner-top"></div>
+
+<!-- BARRA DE ACESSO RAPIDO -->
+<div class="quickbar"><div class="qin">
+  <a href="#"><svg class="qi"><use href="#i-discord"/></svg>Discord</a>
+  <a href="<?php echo getLink('downloads'); ?>"><svg class="qi"><use href="#i-down"/></svg>Download</a>
+  <span class="qsep"></span>
+  <span class="qonline"><svg class="qi"><use href="#i-helm"/></svg><b><?php echo $onlineCount; ?></b> Online</span>
+  <span class="qsep"></span>
+  <span class="qflags"><svg viewBox="0 0 24 16"><use href="#f-br"/></svg><svg viewBox="0 0 24 16"><use href="#f-us"/></svg><svg viewBox="0 0 24 16"><use href="#f-es"/></svg></span>
+</div></div>
+
+<!-- CORPO -->
+<div class="page">
+  <!-- MENU LATERAL -->
+  <aside class="side">
+    <div class="box">
+      <div class="bhead blue2">Entrar</div>
+      <div class="bbody">
+        <a class="btn blue dlbtn" href="<?php echo getLink('account/manage'); ?>">Entrar</a>
+        <a class="btn tan dlbtn" href="<?php echo getLink('account/create'); ?>" style="margin-top:8px">Criar Conta</a>
+      </div>
+    </div>
+    <a class="btn green dlbtn" href="<?php echo getLink('downloads'); ?>" style="padding:12px"><svg style="width:16px;height:16px" aria-hidden="true"><use href="#i-down"/></svg>Download</a>
+    <?php foreach($config['menu_categories'] as $cid => $cat):
+        if (($cid != MENU_CATEGORY_SHOP || ($config['gifts_system'] ?? true)) && !empty($config['menus'][$cid])): ?>
+    <nav class="menugroup">
+      <div class="ghead blue" data-toggle><?php echo $cat['name']; ?><span class="chev">&#9662;</span></div>
+      <div class="items">
+        <?php foreach($config['menus'][$cid] as $label => $route): ?>
+        <a class="mi" href="<?php echo getLink($route); ?>"><span class="islot sm"><svg><use href="#i-scroll"/></svg></span><?php echo $label; ?></a>
+        <?php endforeach; ?>
+      </div>
+    </nav>
+    <?php endif; endforeach; ?>
+    <nav class="menugroup">
+      <div class="ghead blue" data-toggle>Custom<span class="chev">&#9662;</span></div>
+      <div class="items">
+        <a class="mi" href="#"><span class="islot sm"><svg><use href="#i-gem"/></svg></span>Sistema de Drops</a>
+        <a class="mi" href="#"><span class="islot sm"><svg><use href="#i-scroll"/></svg></span>Tarefas Vinculadas</a>
+        <a class="mi" href="#"><span class="islot sm"><svg><use href="#i-castle"/></svg></span>Castelo</a>
+      </div>
+    </nav>
+    <nav class="menugroup">
+      <div class="ghead blue" data-toggle>Suporte<span class="chev">&#9662;</span></div>
+      <div class="items">
+        <a class="mi" href="#"><span class="islot sm"><svg><use href="#i-helm"/></svg></span>Equipe</a>
+        <a class="mi" href="#"><span class="islot sm"><svg><use href="#i-scroll"/></svg></span>Documentos Legais</a>
+      </div>
+    </nav>
+    <nav class="menugroup">
+      <div class="ghead blue" data-toggle>Bazar de Chars<span class="chev">&#9662;</span></div>
+      <div class="items">
+        <a class="mi" href="#"><span class="islot sm"><svg><use href="#i-coin"/></svg></span>Leil&otilde;es Atuais</a>
+        <a class="mi" href="#"><span class="islot sm"><svg><use href="#i-scroll"/></svg></span>Hist&oacute;rico de Leil&otilde;es</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- CONTEUDO REAL DO MYAAC -->
+  <main class="main">
+    <div class="sectitle"><svg><use href="#i-scroll"/></svg><h2><?php echo $i18n[$title] ?? $title; ?></h2></div>
+    <div class="maac-content">
+      <?php echo tickers() . template_place_holder('center_top') . $content; ?>
+    </div>
+  </main>
+
+  <!-- COLUNA DIREITA -->
+  <aside class="side right">
+    <div class="box">
+      <div class="bhead gold">&#10022; WEBSHOP &#10022;</div>
+      <div class="bbody" style="text-align:center">
+        <div class="shoprow"><span class="islot md"><svg><use href="#i-coin"/></svg></span><span class="islot md"><svg><use href="#i-gem"/></svg></span><span class="islot md"><svg><use href="#i-potion"/></svg></span></div>
+        <div class="exc">Conteúdo Exclusivo</div>
+        <a class="btn orange dlbtn" href="<?php echo getLink('points'); ?>">Obter Babilonia Coins</a>
+      </div>
+    </div>
+    <div class="box">
+      <div class="bhead blue2">Boosted</div>
+      <div class="bbody">
+        <div class="boosted">
+          <div class="bst"><span class="islot md"><svg><use href="#i-skull"/></svg></span><b>BOSS</b><span>do dia</span></div>
+          <div class="bst"><span class="islot md"><svg><use href="#i-dragon"/></svg></span><b>CREATURE</b><span>do dia</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="bhead blue2">Discord</div>
+      <div class="bbody" style="text-align:center">
+        <span class="islot lg" style="margin:0 auto 10px"><svg style="color:#5865F2"><use href="#i-discord"/></svg></span>
+        <p style="color:#5a4526;margin-bottom:12px">Entra na nossa comunidade!</p>
+        <a class="btn blue dlbtn" href="#">Entrar no Discord</a>
+      </div>
+    </div>
+    <div class="box">
+      <div class="bhead gold">Wiki</div>
+      <div class="bbody" style="text-align:center">
+        <span class="islot lg" style="margin:0 auto 10px"><svg><use href="#i-scroll"/></svg></span>
+        <p style="color:#5a4526;margin-bottom:12px">Guias, monstros, quests e todo o conhecimento do BabiloniaOT.</p>
+        <a class="btn tan dlbtn" href="<?php echo getLink('ots-info'); ?>">Explorar</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer><div class="in">
+  <div class="leg"><?php echo template_footer(); ?></div>
+  <?php if($config['template_allow_change']) echo '<div style="margin-top:10px">' . template_form() . '</div>'; ?>
+</div></footer>
+
+<script>
+  document.querySelectorAll('.menugroup').forEach(function(g){g.classList.add('collapsed');});
+  document.querySelectorAll('[data-toggle]').forEach(function(h){h.addEventListener('click',function(){h.closest('.menugroup').classList.toggle('collapsed');});});
+</script>
+<script>
+(function(){
+  var dict = <?php echo json_encode($i18n, JSON_UNESCAPED_UNICODE); ?>;
+  var lower={}; for(var k in dict){ lower[k.toLowerCase()]=dict[k]; }
+  var phraseKeys = Object.keys(dict).filter(function(k){return k.indexOf(' ')>=0;}).sort(function(a,b){return b.length-a.length;});
+  function trWord(x){ var m=x.match(/^([\s\S]*?)([\s:.,!?]*)$/); var core=m[1], tail=m[2]||''; var v=lower[core.toLowerCase()]; return (v!==undefined)? v+tail : null; }
+  var w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  var nodes=[], n; while(n=w.nextNode()) nodes.push(n);
+  nodes.forEach(function(node){
+    var pn=node.parentNode?node.parentNode.nodeName:''; if(pn==='SCRIPT'||pn==='STYLE') return;
+    var t=node.nodeValue, tr=t.trim(); if(!tr) return;
+    var one=trWord(tr); if(one!==null){ node.nodeValue=t.replace(tr,one); return; }
+    var changed=false;
+    phraseKeys.forEach(function(k){ if(t.indexOf(k)>=0){ t=t.split(k).join(dict[k]); changed=true; }});
+    if(changed) node.nodeValue=t;
+  });
+  document.querySelectorAll('input[type=submit],input[type=button],button').forEach(function(b){ var v=(b.value||b.textContent||'').trim(); var o=trWord(v); if(o!==null){ if(b.value) b.value=o; else b.textContent=o; } });
+  document.querySelectorAll('[placeholder]').forEach(function(e){ var o=trWord((e.getAttribute('placeholder')||'').trim()); if(o!==null) e.setAttribute('placeholder',o); });
+})();
+</script>
+<?php echo template_place_holder('body_end'); ?>
+</body>
+</html>

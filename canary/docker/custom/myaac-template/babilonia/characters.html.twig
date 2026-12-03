@@ -1,0 +1,191 @@
+{#
+  BabiloniaOT — Ficha de personagem (override do template babilonia)
+  Substitui system/templates/characters.html.twig
+  Usa as mesmas variáveis que o MyAAC já fornece (player, outfit, skills, equipment, deaths, account, account_players...).
+#}
+<script type="text/javascript" src="tools/js/tipped.js"></script>
+<link rel="stylesheet" type="text/css" href="tools/css/tipped.css"/>
+<script>$(document).ready(function(){ Tipped.create('.item_image'); });</script>
+
+{% set skillPt = {
+  'magic level':'Magic Level','fist fighting':'Punho','club fighting':'Clava',
+  'sword fighting':'Espada','axe fighting':'Machado','distance fighting':'Distância',
+  'shielding':'Escudo','fishing':'Pesca'
+} %}
+
+<div class="bc-char">
+
+  {% if canEdit %}
+    <div class="bc-admin-edit">
+      <a href="{{ constant('ADMIN_URL') }}?p=players&id={{ player.getId() }}" target="_blank">✎ Editar no Admin</a>
+    </div>
+  {% endif %}
+
+  {# ===== Informações do personagem ===== #}
+  <div class="bc-panel">
+    <div class="bc-panel-head">Informações do Personagem</div>
+    <div class="bc-panel-body bc-info">
+      {% if config.characters.outfit and outfit %}
+        <div class="bc-outfit"><img src="{{ outfit }}" alt="outfit"/></div>
+      {% endif %}
+      <table class="bc-table">
+        <tr><td class="k">Nome</td>
+            <td class="v"><span class="{{ player.isOnline() ? 'on' : 'off' }}"><b>{{ player.getName() }}</b></span>{{ flag|raw }}{{ oldName }}</td></tr>
+        <tr><td class="k">Sexo</td><td class="v">{{ sex }}</td></tr>
+        {% if marriage_enabled %}<tr><td class="k">Estado civil</td><td class="v">{{ marital_status }}</td></tr>{% endif %}
+        <tr><td class="k">Vocação</td><td class="v">{{ vocation }}</td></tr>
+        {% if config.characters.level %}<tr><td class="k">Nível</td><td class="v">{{ player.getLevel() }}</td></tr>{% endif %}
+        {% if config.characters.experience %}<tr><td class="k">Experiência</td><td class="v">{{ player.getExperience()|number_format(0, ',', '.') }}</td></tr>{% endif %}
+        {% if config.characters.magic_level %}<tr><td class="k">Magic Level</td><td class="v">{{ player.getMagLevel() }}</td></tr>{% endif %}
+        {% if frags_enabled %}<tr><td class="k">Frags</td><td class="v">{{ frags_count }}</td></tr>{% endif %}
+        <tr><td class="k">Residência</td><td class="v">{{ town }}</td></tr>
+        {% if house.found %}<tr><td class="k">Casa</td><td class="v">{{ house.name ~ house.town ~ house.add }}</td></tr>{% endif %}
+        {% if guild.rank is not null %}<tr><td class="k">Guilda</td><td class="v">{{ guild.rank }} — {{ guild.link|raw }}</td></tr>{% endif %}
+        <tr><td class="k">Último login</td><td class="v">{% if player.getLastLogin() == 0 %}Nunca logou.{% else %}{{ player.getLastLogin()|date("d/m/Y H:i") }}{% endif %}</td></tr>
+        {% if comment is not null %}<tr><td class="k">Comentário</td><td class="v">{{ comment|raw }}</td></tr>{% endif %}
+        <tr><td class="k">Status da Conta</td><td class="v">{% if account.isPremium() %}<span class="prem">Premium</span>{% else %}Grátis{% endif %}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="bc-cols">
+    {# ===== Skills ===== #}
+    {% if config.characters.skills and skills %}
+    <div class="bc-panel bc-col-skills">
+      <div class="bc-panel-head">Habilidades</div>
+      <div class="bc-panel-body">
+        <table class="bc-table bc-skills">
+          {% for skill in skills %}
+            <tr><td class="k">{{ skillPt[skill.name]|default(skill.name) }}</td><td class="v num">{{ skill.value }}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    {# ===== Equipamento (inventário) ===== #}
+    {% if config.characters.equipment and equipment %}
+    <div class="bc-panel bc-col-eq">
+      <div class="bc-panel-head">Equipamento</div>
+      <div class="bc-panel-body">
+        <div class="bc-inv">
+          <div class="bc-slot">{{ equipment[2]|raw }}</div>
+          <div class="bc-slot">{{ equipment[1]|raw }}</div>
+          <div class="bc-slot">{{ equipment[3]|raw }}</div>
+          <div class="bc-slot">{{ equipment[6]|raw }}</div>
+          <div class="bc-slot">{{ equipment[4]|raw }}</div>
+          <div class="bc-slot">{{ equipment[5]|raw }}</div>
+          <div class="bc-slot">{{ equipment[9]|raw }}</div>
+          <div class="bc-slot">{{ equipment[7]|raw }}</div>
+          <div class="bc-slot">{{ equipment[10]|raw }}</div>
+          <div class="bc-slot bc-slot-empty"></div>
+          <div class="bc-slot">{{ equipment[8]|raw }}</div>
+          <div class="bc-slot bc-slot-empty"></div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  {# ===== Mortes ===== #}
+  {% if deaths|length > 0 %}
+  <div class="bc-panel">
+    <div class="bc-panel-head">Mortes</div>
+    <div class="bc-panel-body">
+      <table class="bc-table bc-deaths">
+        {% for death in deaths %}
+          <tr><td class="when">{{ death.time|date("d/m/Y H:i") }}</td><td class="desc">{{ death.description|raw }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ===== Informações da conta ===== #}
+  {% if not player.isHidden() %}
+  <div class="bc-panel">
+    <div class="bc-panel-head">Informações da Conta</div>
+    <div class="bc-panel-body">
+      <table class="bc-table">
+        {% set realName = account.getRLName() %}
+        {% if realName is not empty %}<tr><td class="k">Nome real</td><td class="v">{{ realName }}</td></tr>{% endif %}
+        {% set group = player.getGroup() %}
+        {% if group.isLoaded() and group.getId() != 1 %}<tr><td class="k">Cargo</td><td class="v">{{ group.getName()|capitalize }}</td></tr>{% endif %}
+        {% set realLocation = account.getLocation() %}
+        {% if realLocation is not empty %}<tr><td class="k">Localização</td><td class="v">{{ realLocation }}</td></tr>{% endif %}
+        {% set loyaltyPts = ((date().timestamp - account.getCreated()) / 86400)|round(0,'floor') %}
+        {% set loyaltyTitle = 'Cidadão da Babilônia' %}
+        {% if loyaltyPts >= 1000 %}{% set loyaltyTitle = 'Lenda da Babilônia' %}
+        {% elseif loyaltyPts >= 500 %}{% set loyaltyTitle = 'Guardião da Babilônia' %}
+        {% elseif loyaltyPts >= 250 %}{% set loyaltyTitle = 'Sentinela da Babilônia' %}
+        {% elseif loyaltyPts >= 100 %}{% set loyaltyTitle = 'Explorador da Babilônia' %}
+        {% elseif loyaltyPts >= 30 %}{% set loyaltyTitle = 'Aventureiro da Babilônia' %}
+        {% endif %}
+        <tr><td class="k">Título de Lealdade</td><td class="v">{{ loyaltyTitle }}</td></tr>
+        <tr><td class="k">Pontos de Conquista</td><td class="v">0</td></tr>
+        <tr><td class="k">Criada em</td><td class="v">{{ account.getCreated()|date("d/m/Y") }}
+          {% if bannedUntil matches '/^\\d+$/' or bannedUntil == '-1' %}
+            <span class="banned">[Banida {% if bannedUntil == '-1' %}permanentemente{% else %}até {{ bannedUntil|date('d/m/Y') }}{% endif %}]</span>
+          {% endif %}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  {# ===== Personagens da conta ===== #}
+  <div class="bc-panel">
+    <div class="bc-panel-head">Personagens</div>
+    <div class="bc-panel-body">
+      <table class="bc-table bc-chars">
+        <tr class="hd"><td>Nome</td><td>Nível / Vocação</td><td>Status</td></tr>
+        {% for p in account_players %}
+          {% if not p.isHidden() and (config('characters')['deleted'] or not p.isDeleted()) %}
+          <tr>
+            <td><span class="bc-dot {{ (p.isOnline() or p.getName() == player.getName()) ? 'on' : 'off' }}"></span><form action="{{ getLink('characters') }}" method="post" style="display:inline">{{ csrf() }}<input type="hidden" name="name" value="{{ p.getName() }}"/><button type="submit" class="bc-charlink">{{ p.getName() }}</button></form>{% if p.isDeleted() %}<span class="del"> [DELETADO]</span>{% endif %}</td>
+            <td>{{ p.getLevel() }} {{ p.getVocationName() }}</td>
+            <td>{% if p.isOnline() %}<span class="on">Online</span>{% else %}<span class="off">Offline</span>{% endif %}</td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+.bc-char{max-width:860px;margin:0 auto;}
+.bc-admin-edit{text-align:right;margin:0 0 8px;font-size:12px;}
+.bc-admin-edit a{color:#7a5a1a;}
+.bc-panel{border:1px solid #9c7b3a;border-radius:9px;overflow:hidden;margin:0 0 14px;box-shadow:0 2px 5px rgba(0,0,0,.2);}
+.bc-panel-head{background:linear-gradient(#5a92c8,#3d6fa6);color:#fff;font-weight:bold;text-transform:uppercase;
+  letter-spacing:.5px;font-size:14px;padding:9px 14px;border-bottom:1px solid #2c537d;}
+.bc-panel-body{background:linear-gradient(#f6ead0,#ead6ac);padding:14px 16px;position:relative;}
+.bc-table{width:100%;border-collapse:collapse;}
+.bc-table td{padding:7px 10px;color:#3a2c12;border-bottom:1px solid rgba(156,123,58,.25);vertical-align:top;}
+.bc-table tr:last-child td{border-bottom:none;}
+.bc-table td.k{width:34%;color:#5a3f12;font-weight:bold;}
+.bc-table td.v .on,.bc-table .on{color:#1f7a3a;font-weight:bold;}
+.bc-table td.v .off,.bc-table .off{color:#9c3b2e;}
+.bc-table .prem{color:#b8860b;font-weight:bold;}
+.bc-table .banned{color:#b23;font-weight:bold;}
+.bc-info .bc-outfit{position:absolute;top:10px;right:16px;width:72px;height:72px;border:2px solid #caa23f;
+  border-radius:50%;background:#2a2118;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.bc-info .bc-outfit img{width:128px;height:128px;image-rendering:pixelated;}
+.bc-cols{display:flex;gap:14px;flex-wrap:wrap;}
+.bc-col-skills{flex:1;min-width:240px;} .bc-col-eq{flex:0 0 220px;}
+.bc-skills .num{text-align:right;font-weight:bold;color:#7a5a1a;width:60px;}
+.bc-inv{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;}
+.bc-slot{width:54px;height:54px;background:#2a2118;border:1px solid #5a4526;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;}
+.bc-slot img{max-width:46px;max-height:46px;image-rendering:pixelated;}
+.bc-slot-empty{background:#241d15;}
+.bc-deaths .when{width:26%;color:#5a3f12;white-space:nowrap;}
+.bc-chars .hd td{color:#5a3f12;font-weight:bold;text-transform:uppercase;font-size:12px;}
+.bc-chars .bc-charlink{background:none !important;border:none !important;padding:0 !important;margin:0 !important;
+  box-shadow:none !important;min-width:0 !important;width:auto !important;
+  color:#5f8fbf !important;font-weight:normal !important;font-size:13px !important;line-height:1.3 !important;
+  text-transform:none !important;letter-spacing:normal !important;text-decoration:none !important;cursor:pointer;}
+.bc-chars .bc-charlink:hover{color:#3d6fa6 !important;text-decoration:underline !important;}
+.bc-chars .del{color:#b23;font-size:11px;}
+</style>

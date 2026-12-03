@@ -1,0 +1,33 @@
+<style>
+.lk-wrap{max-width:960px;margin:0 auto}
+.lk-t{width:100%;border-collapse:collapse;background:#f3ead2;border:1px solid #c9ac6e;border-top:0;border-radius:0 0 9px 9px;overflow:hidden}
+.lk-t th{background:#dcc191;color:#5a3f12;text-align:left;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.3px;padding:11px 14px;border-bottom:1px solid #c9ac6e}
+.lk-t td{padding:9px 14px;border-top:1px solid #e6d7af;color:#3a2c12;font-size:13.5px;vertical-align:middle}
+.lk-t tr:nth-child(even) td{background:#efe4c6}
+.lk-time{white-space:nowrap;color:#5a4420;font-size:12.5px}
+.lk-world{color:#5a3f12;font-weight:600;white-space:nowrap}
+.lk-info a{color:#2c6aa0;font-weight:700;text-decoration:none}
+.lk-info a:hover{text-decoration:underline}
+.lk-info b,.lk-info strong{color:#9a3b2e}
+</style>
+<div class="maac-content lk-wrap">
+  <div class="CaptionContainer"><div class="Text">&#9760; Últimas Mortes</div></div>
+  <table class="lk-t">
+    <tr>
+      <th style="width:170px">Hora</th>
+      <th style="width:130px">Mundo</th>
+      <th>Informação da Morte</th>
+    </tr>
+    {% if lastkills|length <= 0 %}
+      <tr><td colspan="3" style="text-align:center;color:#8a6f3f;padding:22px">Ninguém morreu ainda. Que comecem os jogos.</td></tr>
+    {% else %}
+      {% for lastkill in lastkills %}
+      <tr>
+        <td class="lk-time">{{ lastkill.time|date("d/m/Y, H:i:s") }}</td>
+        <td class="lk-world">{{ lastkill.world_id is not null ? lastkill.world_id : 'Babilonia' }}</td>
+        <td class="lk-info">{{ lastkill.killers_string|raw }}</td>
+      </tr>
+      {% endfor %}
+    {% endif %}
+  </table>
+</div>

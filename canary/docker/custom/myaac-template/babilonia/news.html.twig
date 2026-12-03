@@ -1,0 +1,13 @@
+<div class="bc-news">
+  <div class="bc-news-head">
+    <img class="bc-news-ic" src="{{ constant('BASE_URL') }}images/news/icon_{{ icon }}.gif" alt="">
+    <div class="bc-news-htxt">
+      <div class="bc-news-title">{{ title }}</div>
+      <div class="bc-news-meta">{{ date|date(setting('core.news_date_format')) }}{% if setting('core.news_author') and author is not empty %} &middot; por {{ author }}{% endif %}</div>
+    </div>
+  </div>
+  <div class="bc-news-body">
+    {{ content|raw }}
+    {% if comments is not null %}<div class="bc-news-comment"><a href="{{ comments }}">&raquo; Comentar esta not&iacute;cia</a></div>{% endif %}
+  </div>
+</div>

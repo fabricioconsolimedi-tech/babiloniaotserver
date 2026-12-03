@@ -1,0 +1,93 @@
+<style>
+.ho-wrap{max-width:960px;margin:0 auto}
+.ho-intro{color:#4a3a1c;font-size:13px;margin:0 0 14px}
+.ho-t{width:100%;border-collapse:collapse;background:#f3ead2;border:1px solid #c9ac6e;border-top:0}
+.ho-t th{background:#dcc191;color:#5a3f12;text-align:left;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.3px;padding:11px 14px;border-bottom:1px solid #c9ac6e}
+.ho-t th.r,.ho-t td.r{text-align:right}
+.ho-t td{padding:9px 14px;border-top:1px solid #e6d7af;color:#3a2c12;font-size:13.5px;vertical-align:middle}
+.ho-t tr:nth-child(even) td{background:#efe4c6}
+.ho-name{color:#2c6aa0;font-weight:700}
+.ho-status a{color:#2c6aa0;font-weight:700;text-decoration:none}
+.ho-status a:hover{text-decoration:underline}
+.ho-view{display:inline-block;background:linear-gradient(#5a92c8,#3d6fa6);border:1px solid #2c537d;color:#fff !important;font-weight:bold;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:12px}
+.ho-view:hover{filter:brightness(1.08)}
+.ho-search{background:linear-gradient(#f6ead0,#ead6ac);border:1px solid #9c7b3a;border-top:0;border-radius:0 0 9px 9px;padding:16px;margin-top:0}
+.ho-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end}
+@media(max-width:720px){.ho-row{grid-template-columns:1fr 1fr}}
+.ho-f label{display:block;color:#5a3f12;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 5px}
+.ho-f select{width:100%;padding:9px 10px;border:1px solid #c9ac6e;border-radius:7px;background:#f3ebd6;color:#3a2c12;font-family:var(--body);font-size:13px}
+.ho-sub{margin-top:14px;text-align:right}
+.ho-sub button{background:linear-gradient(#5a92c8,#3d6fa6);border:1px solid #2c537d;color:#fff;font-weight:bold;padding:10px 22px;border-radius:7px;cursor:pointer}
+.ho-empty{background:#f3ead2;border:1px solid #c9ac6e;border-top:0;padding:22px;text-align:center;color:#8a6f3f}
+</style>
+<div class="maac-content ho-wrap">
+  <div class="CaptionContainer"><div class="Text">&#127968; Casas</div></div>
+
+  {% if errors is not empty %}
+    <div class="ho-empty">{% for error in errors %}{{ error }}<br>{% endfor %}</div>
+  {% else %}
+
+  {% if houses is not empty %}
+  <table class="ho-t">
+    <tr>
+      <th>Nome{% if townName is not empty %} &middot; {{ townName }}{% endif %}</th>
+      <th class="r" style="width:90px">Tamanho</th>
+      <th class="r" style="width:120px">Aluguel</th>
+      <th>Status</th>
+      <th class="r" style="width:80px"></th>
+    </tr>
+    {% for house in houses %}
+    <tr>
+      <td class="ho-name">{{ house.name }}</td>
+      <td class="r">{{ house.size }} sqm</td>
+      <td class="r">{{ house.rent }} gold</td>
+      <td class="ho-status">{{ house.rentedBy|raw }}</td>
+      <td class="r"><a class="ho-view" href="{{ house.link }}">Ver</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% elseif housesSearch %}
+  <div class="ho-empty">Nenhuma casa encontrada com os critérios selecionados.</div>
+  {% endif %}
+
+  <form action="{{ getLink('houses') }}" method="post" class="ho-search">
+    <div class="ho-row">
+      <div class="ho-f">
+        <label>Cidade</label>
+        <select name="town">
+          <option value="">Todas</option>
+          {% for id, name in config.towns %}{% if id > 0 and name is not empty %}
+            <option value="{{ id }}" {% if townId is not empty and id == townId %}selected{% endif %}>{{ name }}</option>
+          {% endif %}{% endfor %}
+        </select>
+      </div>
+      <div class="ho-f">
+        <label>Status</label>
+        <select name="state">
+          <option value="" {% if state is empty %}selected{% endif %}>Todos</option>
+          <option value="free" {% if state == 'free' %}selected{% endif %}>Livres</option>
+          <option value="rented" {% if state == 'rented' %}selected{% endif %}>Alugadas</option>
+        </select>
+      </div>
+      <div class="ho-f">
+        <label>Ordenar</label>
+        <select name="order">
+          <option value="" {% if order is empty %}selected{% endif %}>Por nome</option>
+          <option value="size" {% if order == 'size' %}selected{% endif %}>Por tamanho</option>
+          <option value="rent" {% if order == 'rent' %}selected{% endif %}>Por aluguel</option>
+        </select>
+      </div>
+      <div class="ho-f">
+        <label>Tipo</label>
+        <select name="type">
+          <option value="" {% if type is empty %}selected{% endif %}>Todos</option>
+          <option value="houses" {% if type == 'houses' %}selected{% endif %}>Casas e flats</option>
+          <option value="guildhalls" {% if type == 'guildhalls' %}selected{% endif %}>Guildhalls</option>
+        </select>
+      </div>
+    </div>
+    <div class="ho-sub"><button type="submit">Buscar</button></div>
+  </form>
+
+  {% endif %}
+</div>

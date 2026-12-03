@@ -1,0 +1,24 @@
+<div class="maac-content" style="max-width:880px;margin:0 auto">
+  <div class="CaptionContainer"><div class="Text">&#128221; Mudan&ccedil;as</div></div>
+  <table class="bc-cl">
+    <tr><th class="ic">Tipo</th><th class="ic">Onde</th><th class="dt">Data</th><th>Descri&ccedil;&atilde;o</th></tr>
+    {% if changelogs|length > 0 %}
+      {% for log in changelogs %}
+      <tr>
+        <td class="ic"><img src="{{ constant('BASE_URL') }}images/changelog/{{ log.type }}.png" title="{{ log.type|capitalize }}" alt=""></td>
+        <td class="ic"><img src="{{ constant('BASE_URL') }}images/changelog/{{ log.where }}.png" title="{{ log.where|capitalize }}" alt=""></td>
+        <td class="dt">{{ log.date|date('d/m/Y') }}</td>
+        <td>{{ log.body|nl2br }}</td>
+      </tr>
+      {% endfor %}
+    {% else %}
+      <tr><td colspan="4" style="text-align:center;color:#8a6f3f;padding:22px">Nenhuma mudan&ccedil;a registrada no momento.</td></tr>
+    {% endif %}
+  </table>
+  {% if page > 0 or next_page %}
+  <div class="bc-pag2">
+    {% if page > 0 %}<a href="{{ getLink('changelog/' ~ (page - 1)) }}">&lsaquo;</a>{% endif %}
+    {% if next_page %}<a href="{{ getLink('changelog/' ~ (page + 1)) }}">&rsaquo;</a>{% endif %}
+  </div>
+  {% endif %}
+</div>

@@ -1,0 +1,3 @@
+-- BabiloniaOT — (desativado) A logica do !bless VIP agora vive em
+-- custom/overrides/bless.lua, que SUBSTITUI o bless.lua nativo do Canary
+-- (o nativo cobrava gold de qualquer um). Mantido vazio para nao registrar !bless duas vezes.
